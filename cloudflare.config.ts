@@ -31,6 +31,12 @@ export default defineConfig(({ mode }) => ({
       }),
       // Базата в SharePoint. Локално е изключена, за да не стигат измислени хора до истинските списъци.
       BAZA: bindings.text(mode === "production" ? "1" : ""),
+      // Справката по искане за лични данни идва от самите услуги, през вътрешни връзки. Локално е с измислени данни.
+      ...(mode === "production" && {
+        LD_PORTAL: bindings.worker({ worker: "buladmin-portal-api", exportName: "LichniDanni" }),
+        LD_CLOUD: bindings.worker({ worker: "buladmin-cloud-api", exportName: "LichniDanni" }),
+        LD_BULVHOD: bindings.worker({ worker: "bulvhod", exportName: "LichniDanni" }),
+      }),
       // Записва ги sharepoint/nastroy.ps1 в .dev.vars.
       ...(mode === "production" && {
         SP_TENANT: bindings.secret(), SP_KLIENT: bindings.secret(), SP_KLYUCH: bindings.secret(), SP_SERTIFIKAT: bindings.secret(), SP_SAYT: bindings.secret(),

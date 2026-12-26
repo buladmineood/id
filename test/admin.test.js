@@ -122,7 +122,7 @@ test('екип: ролята пуска само до своето, а пост�
     expect((await pomosht('GET nachalo')).prava).toEqual(['hora', 'spirane']);
     expect((await pomosht('POST tarsi', { tekst: '' })).hora).toHaveLength(2);
     expect(await pomosht('GET tablo')).not.toHaveProperty('iskaniya');
-    for (const d of ['GET iskaniya', 'GET zhurnal', 'GET ekip', 'POST ekip', 'POST otkazhi', 'POST iskane']) expect((await pomosht(d)).status).toBe(403);
+    for (const d of ['GET iskaniya', 'GET zhurnal', 'GET ekip', 'POST ekip', 'POST otkazhi', 'POST iskane', 'POST obrabotvane']) expect((await pomosht(d)).status).toBe(403);
     for (const [imeyl, rolya] of [['shef@bulmail.example', ''], ['x@bulmail.example', '__proto__'], ['x@bulmail.example', 'constructor']]) expect((await shef('POST ekip', { imeyl, rolya })).status).toBe(422);
     await shef('POST ekip', { imeyl: 'pomosht@bulmail.example', rolya: 'upravitel' });
     expect((await pomosht('POST ekip', { imeyl: 'pomosht@bulmail.example', rolya: '' })).status).toBe(422);

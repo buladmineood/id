@@ -54,6 +54,15 @@ td .s { display: block; }
 .hod time { flex: none; width: 104px; font-size: 14px; color: var(--ink-2); }
 .hod li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .hod b { font-weight: 600; }
+.uslugite { gap: 0 !important; }
+.uslugite summary { display: flex; justify-content: space-between; gap: 16px; }
+.uslugite summary .s { font-weight: 400; text-align: right; }
+.uslugite h3 { margin: 12px 0 4px; font-size: 16px; }
+.vatre { padding-bottom: 20px; }
+.vatre .red > .s { flex: none; max-width: 45%; }
+.znak-ekip { display: block; width: fit-content; margin-top: 4px; padding: 1px 8px; border-radius: 4px; background: var(--tint); color: var(--gold-ink); font-size: 13px; font-weight: 600; }
+.filtri .otmetka { flex: none; min-height: 46px; align-items: center; }
+#o-spisak { display: grid; gap: 14px; justify-items: start; } #o-spisak .ramka { width: 100%; }
 details { border-top: 1px solid var(--line); }
 details:first-child { border-top: 0; }
 summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
