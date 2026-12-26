@@ -1,0 +1,23 @@
+/* Тъмно меню отляво: администрацията да не се бърка с профила на клиента. */
+body.admin { flex-direction: row; }
+.admin > header { flex: none; width: 250px; min-height: 100vh; padding: 28px 16px; background: var(--navy); color: #fff; display: flex; flex-direction: column; }
+.admin > header img { height: 40px; width: auto; align-self: flex-start; margin: 0 14px 10px; }
+.admin > header > p { margin: 0 14px 28px; font-size: 15px; }
+.admin nav a { display: block; padding: 11px 14px; border-radius: 8px; color: #fff; text-decoration: none; }
+.admin nav a[aria-current] { background: var(--navy-2); font-weight: 600; }
+.dolu { margin-top: auto; padding: 16px 14px 0; border-top: 1px solid var(--navy-2); display: grid; justify-items: start; }
+.dolu button { color: #fff; }
+.admin main { margin: 0; padding: 40px; }
+.admin main .karta { max-width: 720px; }
+.tarsene { grid-template-columns: 1fr auto; align-items: end; max-width: 720px; margin-bottom: 28px; }
+.tarsene .greshka { grid-column: 1 / -1; }
+.red b { font-weight: 600; }
+.zelen { color: var(--ok); font-weight: 600; }
+@media (max-width: 760px) {
+  body.admin { flex-direction: column; }
+  .admin > header { width: 100%; min-height: 0; padding: 14px 16px; }
+  .admin > header > p { margin-bottom: 10px; }
+  .dolu { margin-top: 12px; padding-top: 10px; display: flex; width: 100%; justify-content: space-between; align-items: center; }
+  .admin main { padding: 24px 16px; }
+  .tarsene { grid-template-columns: 1fr; }
+}
