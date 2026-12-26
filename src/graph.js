@@ -52,7 +52,7 @@ export class Graph {
         await chakay(opit * 300);
         continue;
       }
-      if (r.ok) return r.status === 204 ? null : r.json();
+      if (r.ok) return [202, 204].includes(r.status) ? null : r.json(); // прието писмо и изтрит ред са без съдържание
       if (r.status === 401) this.#token = null;
       const pak = Number(r.headers.get('Retry-After')) * 1000 || opit * 500;
       const x = await r.json().catch(() => null);

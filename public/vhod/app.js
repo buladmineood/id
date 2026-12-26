@@ -54,7 +54,7 @@ async function otvori(t) {
 async function drugProfil() { await prati('izlez').catch(() => {}); vhod(); }
 
 forma($('#f-parola'), async (d) => sled(await prati('parola', { imeyl: d.get('imeyl'), parola: d.get('parola'), zapomni: d.has('zapomni') })));
-forma($('#f-imeyl'), async (d) => { const m = d.get('imeyl').trim(), r = await prati('vrazka', { imeyl: m }); if (r.t) await otvori(r.t); else prateno(m); });
+forma($('#f-imeyl'), async (d) => { const m = d.get('imeyl').trim(), r = await prati('vrazka', { imeyl: m, z }); if (r.t) await otvori(r.t); else prateno(m); });
 forma($('#f-aktivirai'), async (d) => sled(await prati('aktivirai', { t: zheton, ime: d.get('ime'), parola: d.get('parola'), zapomni: d.has('zapomni') })));
 forma($('#f-kod'), async (d) => { await prati('vtorikod', { kod: d.get('kod'), zapomni: d.has('zapomni') }); await gotovo(); });
 forma($('#f-potvardi'), () => gotovo(true));

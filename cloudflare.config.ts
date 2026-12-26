@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => ({
       OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
+      PODATEL: bindings.text("no-reply@buladmin.eu"),
       // Базата в SharePoint. Локално е изключена, за да не стигат измислени хора до истинските списъци.
       BAZA: bindings.text(mode === "production" ? "1" : ""),
       // Записва ги sharepoint/nastroy.ps1 в .dev.vars.

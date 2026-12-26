@@ -107,8 +107,8 @@ export class Profili extends DurableObject {
   poImeyl(imeyl) { return this.#edin('SELECT id FROM profili WHERE imeyl = ?', imeyl)?.id ?? null; }
   /** Само поглежда: програмите, които проверяват връзките в пощата, не я изразходват. */
   async vizhVrazka(t) {
-    const r = this.#edin('SELECT v.imeyl, v.ime, v.nachin, p.id, p.parola FROM vrazki v LEFT JOIN profili p ON p.imeyl = v.imeyl WHERE v.hash = ? AND v.do > ?', await hash(t), Date.now());
-    return r && { imeyl: r.imeyl, ime: r.ime, nachin: r.nachin, nov: !r.id, imaParola: Boolean(r.parola) };
+    const r = this.#edin('SELECT v.imeyl, v.ime, v.nachin, v.do, p.id, p.parola FROM vrazki v LEFT JOIN profili p ON p.imeyl = v.imeyl WHERE v.hash = ? AND v.do > ?', await hash(t), Date.now());
+    return r && { imeyl: r.imeyl, ime: r.ime, nachin: r.nachin, do: r.do, nov: !r.id, imaParola: Boolean(r.parola) };
   }
   /** Изразходва връзката, при нужда създава профила и отваря сесия. */
   async otvoriVrazka(t, { ime = '', otpechatak = null, svarzhi = null, ...otkade } = {}) {

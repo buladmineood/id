@@ -6,7 +6,7 @@ import { slucheen } from './obshti.js';
 import * as oauth from './oauth.js';
 import * as oidc from './oidc.js';
 import { klient, spisak } from './uslugi.js';
-import { prati } from './pisma.js';
+import * as pisma from './pisma.js';
 export { Profili, Parolnik };
 
 const MAKS_TYALO = 16 * 1024, DEN = 86_400_000, SKORO_MS = 15 * 60_000;
@@ -45,6 +45,8 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), put = url.pathname, pishe = req.method === 'POST', ip = req.headers.get('CF-Connecting-IP');
     const profili = obekt(ctx.exports, 'Profili', 'profili');
+    /** Връзката отива по пощата, след като отговорът е тръгнал: по времето не личи има ли профил. */
+    const pratiVrazka = (imeyl, t, z) => ctx.waitUntil(profili.vizhVrazka(t).then((v) => v && pisma.vrazka(env, url.origin, imeyl, { t, z, nov: v.nov, do: v.do })));
     const parolnik = () => obekt(ctx.exports, 'Parolnik', `p${crypto.getRandomValues(new Uint8Array(1))[0] % 8}`);
     if (!pishe && req.method !== 'GET') return otkaz(405, 'Непозволен метод.');
     if (!env.PRIMER && !env.OTVOREN) return otkaz(503, 'Входът още не е отворен.');
@@ -93,7 +95,7 @@ export default {
       const t = await profili.novaVrazka(c.imeyl, { ip, dokazan: c.dokazan, nachin: dostavchik, ime: c.ime });
       if (!t) return kam(`/vhod/?greshka=mnogo&${z}`, krai);
       if (c.dokazan) return kam(`/vhod/?${z}#t=${t}`, krai, chaka);
-      ctx.waitUntil(prati(env, 'връзка за вход', c.imeyl));
+      pratiVrazka(c.imeyl, t, pomni.z);
       return kam(`/vhod/?prateno=1&ot=${dostavchik}&${z}${env.PRIMER ? `#t=${t}` : ''}`, krai, chaka);
     }
 
@@ -118,7 +120,7 @@ export default {
         if (!imeylLi(imeyl)) return otkaz(422, 'Въведете имейл като ime@primer.bg.');
         const v = await profili.novaVrazka(imeyl, { ip });
         // Отговорът е еднакъв и при твърде много искания: не издава кой имейл има профил.
-        if (v) ctx.waitUntil(prati(env, 'връзка за вход', imeyl));
+        if (v) pratiVrazka(imeyl, v, /^[0-9a-f]{64}$/.exec(t.z ?? '')?.[0] ?? null);
         return otgovor({ ok: true, ...(v && env.PRIMER && { t: v }) }); // на екрана излиза само при локална работа
       }
       // Жетонът идва в тялото, за да не остава в адреси и дневници.
@@ -132,7 +134,9 @@ export default {
         // Google или Microsoft се свързва само в браузъра, от който е започнало влизането.
         const chaka = otBiskvitka(req, 'svarzhi'), svarzhi = chaka && (await profili.vzemi('svarzhi', chaka));
         const s = await profili.otvoriVrazka(String(t.t), { ime, svarzhi, otpechatak: nova && (await parolnik().otpechatak(nova)), ...otkade(t.zapomni) });
-        return s ? vlyazal(s, t.zapomni) : otkaz(410, 'Връзката вече не важи. Поискайте нова.');
+        if (!s) return otkaz(410, 'Връзката вече не важи. Поискайте нова.');
+        if (nova && !v.nov && !s.chakaKod) ctx.waitUntil(pisma.novaParola(env, url.origin, v.imeyl));
+        return vlyazal(s, t.zapomni);
       }
       case 'POST parola': {
         const imeyl = poshta(t.imeyl), { spryan, profil, parola } = await profili.zaParola(imeyl, ip);
@@ -153,6 +157,7 @@ export default {
       return kato(await profili.vtoriKod(token, az.profil, t.kod, { zapomni: t.zapomni === true, klyuchUstroystvo: otBiskvitka(req, 'ustroystvo'), ustroystvo }));
     }
     const { profil } = az;
+    const smenenKod = (r, vklyuchen) => { if (!r.greshka) ctx.waitUntil(pisma.kodat(env, url.origin, az.imeyl, vklyuchen)); return kato(r); };
     switch (`${req.method} ${put.slice(5)}`) {
       case 'POST prodalzhi': return kato(await oidc.prodalzhi(env, url, profili, az, t));
       case 'GET profil': {
@@ -175,12 +180,13 @@ export default {
           if (!(await parolnik().proveri(String(t.stara ?? '').slice(0, 200), parola))) return otkaz(422, 'Сегашната парола не е вярна.');
         }
         await profili.smeniParola(profil, await parolnik().otpechatak(nova), token);
+        ctx.waitUntil(pisma.novaParola(env, url.origin, az.imeyl));
         return otgovor({ ok: true });
       }
       case 'POST izlezot': await profili.krayNaSesiya(profil, t.id ? String(t.id) : null, az.sesiya); return otgovor({ ok: true });
       case 'POST vtorinachalo': return kato(await profili.vtoriNachalo(profil, az.imeyl));
-      case 'POST vtoripotvardi': return kato(await profili.vtoriPotvardi(profil, t.kod, token));
-      case 'POST vtorispri': return kato(await profili.vtoriSpri(profil, t.kod));
+      case 'POST vtoripotvardi': return smenenKod(await profili.vtoriPotvardi(profil, t.kod, token), true);
+      case 'POST vtorispri': return smenenKod(await profili.vtoriSpri(profil, t.kod), false);
     }
     return otkaz(404, 'Няма такъв адрес.');
   },
