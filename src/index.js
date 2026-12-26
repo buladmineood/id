@@ -6,6 +6,7 @@ import { slucheen } from './obshti.js';
 import * as oauth from './oauth.js';
 import * as oidc from './oidc.js';
 import { klient, spisak } from './uslugi.js';
+import * as admin from './admin.js';
 import * as pisma from './pisma.js';
 export { Profili, Parolnik };
 
@@ -158,6 +159,7 @@ export default {
     }
     const { profil } = az;
     const smenenKod = (r, vklyuchen) => { if (!r.greshka) ctx.waitUntil(pisma.kodat(env, url.origin, az.imeyl, vklyuchen)); return kato(r); };
+    if (put.startsWith('/api/admin/')) return kato(await admin.otgovori(env, profili, az, `${req.method} ${put.slice(11)}`, t, { token, ustroystvo, pismo: (imeyl) => ctx.waitUntil(pisma.mahnatKod(env, url.origin, imeyl)) }));
     switch (`${req.method} ${put.slice(5)}`) {
       case 'POST prodalzhi': return kato(await oidc.prodalzhi(env, url, profili, az, t));
       case 'GET profil': {

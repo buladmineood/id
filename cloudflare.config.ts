@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => ({
       OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
+      // Кой влиза в /admin/: служебни имейли, със запетая. Локално е измисленият човек от Microsoft.
+      ADMINI: mode === "production" ? bindings.secret() : bindings.text("maria@firma.example.com"),
       PODATEL: bindings.text("no-reply@buladmin.eu"),
       // Входът с Google и Microsoft. Локално е с измислени хора, освен при npm run dev:istinski.
       ...((mode === "production" || process.env.ISTINSKI_VHOD) && {

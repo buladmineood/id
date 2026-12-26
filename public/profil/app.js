@@ -10,6 +10,7 @@ let p, usluga = {}, kodove = null, nov = null, smyana = false, saobshtenie = '';
 const STAVA = {
   profil: () => 'Създаден профил', vlizane: (x) => `Влизане${x ? `, ${x}` : ''}`, parola: () => 'Нова парола', kod: (x) => `Код от телефона: ${x}`,
   svarzan: (x) => `Свързан вход с ${x === 'google' ? 'Google' : 'Microsoft'}`, izlizane: (x) => (x ? 'Изход от всички други устройства' : 'Изход от друго устройство'),
+  kodMahnat: () => 'БУЛАДМИН махна кода от телефона по Ваша молба', adminTarsi: () => 'Отворихте чужд профил в администрацията', adminKod: () => 'Махнахте кода на друг човек в администрацията',
   novaUsluga: (x) => `Първо влизане в ${usluga[x] ?? x}, с име и имейл`, usluga: (x) => `Влизане в ${usluga[x] ?? x}`,
 };
 const kodat = () => {

@@ -245,6 +245,29 @@ export class Profili extends DurableObject {
     return { ok: true };
   }
 
+  // ---- администрацията. Кой има право, решава admin.js; тук всяко действие остава в журнала.
+  sluzheben(profil, organizatsiya) { return Boolean(this.#edin('SELECT 1 AS x FROM identichnosti WHERE profil = ? AND klyuch LIKE ?', profil, `microsoft|${organizatsiya}|%`)); }
+  /** Точно един човек, по целия имейл. Списък с хора няма. */
+  adminTarsi(admin, imeyl) {
+    if (!this.dopuska(`admin|${admin}`, 60, CHAS)) return { status: 429, greshka: 'Твърде много търсения. Опитайте след час.' };
+    const r = this.#edin('SELECT p.id, p.imeyl, p.ime, p.sazdaden, v.ot AS kod FROM profili p LEFT JOIN vtori v ON v.profil = p.id WHERE p.imeyl = ?', imeyl);
+    if (!r) return { status: 404, greshka: 'Няма профил с този имейл.' };
+    this.#zapishi(admin, 'adminTarsi', r.id);
+    return r;
+  }
+  /** Маха кода и затваря всички сесии. Паролата остава. Връща имейла, до който отива писмото. */
+  adminMahniKod(admin, profil, prichina) {
+    const r = this.#edin('SELECT imeyl FROM profili WHERE id = ?', profil);
+    if (!r || !this.imaVtori(profil)) return { status: 422, greshka: 'Този профил няма включен код от телефона.' };
+    this.ctx.storage.transactionSync(() => {
+      for (const t of ['vtori', 'doverni', 'vlizaniya']) this.sql.exec(`DELETE FROM ${t} WHERE profil = ?`, profil);
+      this.#zapishi(profil, 'kodMahnat');
+      this.#zapishi(admin, 'adminKod', `${profil}: ${prichina}`);
+    });
+    return { imeyl: r.imeyl };
+  }
+  adminZhurnal(admin) { return this.sql.exec("SELECT koga, kakvo, podrobno FROM zhurnal WHERE profil = ? AND kakvo = 'adminKod' ORDER BY n DESC LIMIT 20", admin).toArray(); }
+
   // ---- услугите
   svarzanaUsluga(profil, usluga) { return Boolean(this.#edin('SELECT 1 AS x FROM uslugi WHERE profil = ? AND usluga = ?', profil, usluga)); }
   vlizaVUsluga(profil, usluga) {
