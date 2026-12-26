@@ -9,6 +9,10 @@ export const USLUGI = {
     ime: 'Cloud', opisanie: 'Клиенти, оферти и фактури за фирми', adres: 'https://cloud.buladmin.eu/',
     osnova: (env) => env.CLOUD_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_CLOUD_TAYNA,
   },
+  booking: {
+    ime: 'Резервации', vIzrechenie: 'резервациите', opisanie: 'Запазени часове за разговор', adres: 'https://booking.buladmin.eu/',
+    osnova: (env) => env.BOOKING_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start?kam=/moite/', tayna: (env) => env.USLUGA_BOOKING_TAYNA,
+  },
   bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на входа', adres: 'https://www.bulvhod.eu/', otdelen: true },
 };
 

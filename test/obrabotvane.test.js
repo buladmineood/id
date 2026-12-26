@@ -20,7 +20,7 @@ test('записите на всички услуги са в един ред, �
   expect(pitani).toEqual([{ profil: 'p1', imeyl: 'i@example.com' }]);
   expect(r.zapisi.map((z) => [z.usluga, z.ekip])).toEqual([['bulvhod', false], ['portal', true], ['id', false]]);
   expect(JSON.stringify(r)).not.toContain('taen');
-  expect(r.uslugi.map((u) => [u.usluga, Boolean(u.greshka), u.broy, u.otEkipa])).toEqual([['id', false, 1, 0], ['portal', false, 1, 1], ['cloud', true, 0, 0], ['bulvhod', false, 1, 0]]);
+  expect(r.uslugi.map((u) => [u.usluga, Boolean(u.greshka), u.broy, u.otEkipa])).toEqual([['id', false, 1, 0], ['portal', false, 1, 1], ['cloud', true, 0, 0], ['booking', true, 0, 0], ['bulvhod', false, 1, 0]]);
   // Без връзка публикуваната версия казва, че липсва отговор, и не показва измислени данни.
   expect((await sabiri({}, TUK, {})).uslugi.slice(1).every((u) => u.greshka)).toBe(true);
 });
