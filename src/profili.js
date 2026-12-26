@@ -150,6 +150,12 @@ export class Profili extends DurableObject {
   // ---- Google и Microsoft
   svarzaniyat(klyuch) { return this.#edin('SELECT profil FROM identichnosti WHERE klyuch = ?', klyuch)?.profil ?? null; }
   svarzhi(klyuch, profil) { this.sql.exec('INSERT OR REPLACE INTO identichnosti VALUES (?, ?)', klyuch, profil); this.#zapishi(profil, 'svarzan', klyuch.split('|')[0]); }
+  /** Без Google и Microsoft човекът влиза с парола или с връзка по имейл. */
+  razvarzhi(profil, dostavchik) {
+    if (this.sql.exec("DELETE FROM identichnosti WHERE profil = ? AND klyuch LIKE ? || '|%' RETURNING klyuch", profil, dostavchik).toArray().length) this.#zapishi(profil, 'razvarzan', dostavchik);
+  }
+  /** Искане за лични данни: пази се в журнала, а писмото отива до длъжностното лице. */
+  iskane(profil, vid) { this.#zapishi(profil, 'iskane', vid); }
 
   // ---- сесии
   async sesiya(profil, nachin, { ustroystvo = '', klyuchUstroystvo = null, zapomni = false } = {}) {
@@ -183,6 +189,7 @@ export class Profili extends DurableObject {
       svarzani: [...new Set(this.sql.exec('SELECT klyuch FROM identichnosti WHERE profil = ?', id).toArray().map((r) => r.klyuch.split('|')[0]))],
       sesii: this.sql.exec('SELECT id, ustroystvo, nachin, ot, posledno, do FROM vlizaniya WHERE profil = ? AND do > ? AND chakaKod = 0 ORDER BY posledno DESC', id, Date.now()).toArray(),
       uslugi: this.sql.exec('SELECT usluga, ot, posledno FROM uslugi WHERE profil = ?', id).toArray(),
+      iskaniya: this.sql.exec("SELECT koga, podrobno AS vid FROM zhurnal WHERE profil = ? AND kakvo = 'iskane' ORDER BY n DESC LIMIT 5", id).toArray(),
       zhurnal: this.sql.exec('SELECT koga, kakvo, podrobno FROM zhurnal WHERE profil = ? ORDER BY n DESC LIMIT 30', id).toArray(),
     };
   }

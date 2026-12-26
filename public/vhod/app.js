@@ -49,7 +49,7 @@ async function otvori(t) {
   f.elements.imeyl.value = v.imeyl;
   f.elements.ime.value = v.ime;
   f.elements.ime.required = v.nov;
-  $('#p-ime').hidden = !v.nov;
+  $('#p-ime').hidden = $('#p-danni').hidden = !v.nov;
   $('#p-parola').textContent = v.imaParola ? 'Нова парола' : 'Парола';
   // Първо влизане с Google или Microsoft: човекът вижда кой акаунт се свързва. Парола не му трябва.
   const d = IMENA[v.nachin];

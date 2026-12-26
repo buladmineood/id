@@ -8,7 +8,6 @@
     "build": "cf build",
     "deploy": "cf deploy --secrets-file .dev.vars",
     "test": "vitest run",
-    "proba:portal": "node portal/proba.mjs",
     "proba:sharepoint": "vitest run --config sharepoint/proba.config.js"
   },
   "devDependencies": {

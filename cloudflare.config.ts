@@ -17,10 +17,13 @@ export default defineConfig(({ mode }) => ({
       OTVOREN: bindings.text(""),
       OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
+      CLOUD_ADRES: bindings.text(mode === "production" ? "https://cloud.buladmin.eu" : "http://localhost:8789"),
+      USLUGA_CLOUD_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       // Кой влиза в /admin/: служебни имейли, със запетая. Локално е измисленият човек от Microsoft.
       ADMINI: mode === "production" ? bindings.secret() : bindings.text("maria@firma.example.com"),
       PODATEL: bindings.text("no-reply@buladmin.eu"),
+      DLZD: bindings.text("dpo@buladmin.eu"), // тук отиват исканията за лични данни
       // Входът с Google и Microsoft. Локално е с измислени хора, освен при npm run dev:istinski.
       ...((mode === "production" || process.env.ISTINSKI_VHOD) && {
         GOOGLE_KLIENT: bindings.secret(), GOOGLE_TAYNA: bindings.secret(),

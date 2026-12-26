@@ -1,0 +1,70 @@
+/* Моят профил по одобрения дизайн: docs/ekrani/{Uslugi,Danni,Zashtita}*.png. Общото е в /obshto/id.css. */
+.lenta { background: var(--paper); border-bottom: 1px solid var(--line); }
+.lenta > div { max-width: 1160px; min-height: 72px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.lenta img { display: block; width: 158px; height: 34px; }
+.lenta nav { display: flex; gap: 32px; }
+.lenta nav a { display: flex; align-items: center; height: 72px; border: solid transparent; border-width: 3px 0; font-weight: 450; text-decoration: none; }
+.lenta nav a[aria-current] { border-bottom-color: var(--gold); font-weight: 650; }
+.koy { display: flex; align-items: center; gap: 16px; font-size: 15px; color: var(--ink-2); }
+.koy .link { font-size: 15px; }
+.dolu { display: none; }
+main { max-width: 1160px; padding: 48px 20px 72px; }
+#ekran { display: flex; flex-direction: column; gap: 32px; }
+#ekran p { margin: 0; }
+h1 { margin: 0; font-size: 44px; line-height: 1.1; letter-spacing: -.03em; font-weight: 700; }
+h2 { margin: 0; font-size: 23px; line-height: 1.2; letter-spacing: -.02em; font-weight: 650; }
+h1 + p { margin-top: 10px !important; max-width: 620px; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
+a:not(.buton):hover, .link:hover { color: var(--gold-ink); }
+.karta { margin: 0; padding: 28px; border-radius: 10px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.buton { min-height: 48px; border-radius: 6px; line-height: 1.2; }
+.buton.vtori:hover { color: #fff; background: var(--navy-2); }
+.karta > .link { align-self: flex-start; }
+.link { min-height: 44px; text-underline-offset: 4px; }
+input, textarea { min-height: 50px; padding: 0 14px; border: 1px solid #85806F; border-radius: 6px; font: inherit; font-size: 17px; font-weight: 400; color: inherit; background: #fff; width: 100%; }
+textarea { padding: 12px 14px; min-height: 110px; resize: vertical; }
+label { font-size: 15px; }
+form .buton { justify-self: start; }
+.saobshtenie { padding: 14px 18px; background: var(--tint); border-radius: 6px; }
+.uslugi { display: flex; flex-direction: column; gap: 16px; }
+.uslugi .karta { display: grid; grid-template-columns: 260px minmax(0, 1fr) auto; gap: 32px; align-items: center; }
+.uslugi .karta img { display: block; height: 32px; width: auto; }
+.uslugi .karta .s { margin-top: 12px !important; }
+.uslugi .karta .buton { margin: 0; }
+.uslugi h2 { font-size: 0; }
+.fakti { margin: 0; display: grid; gap: 4px; font-size: 15px; }
+.fakti div { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.fakti dt { color: var(--ink-2); }
+.fakti dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+.dve-karti { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dve-karti.ravni { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.redove { margin: 0; padding: 0; list-style: none; }
+.redove li { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.redove li > :is(svg, img) { flex: none; width: 24px; height: 24px; }
+.redove li > span { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.redove b { font-size: 17px; font-weight: 600; }
+.redove .link { flex: none; }
+.redove li.shiroko { display: block; padding: 18px 0; }
+.redove time { flex: none; width: 96px; font-size: 15px; color: var(--ink-2); }
+.dnevnik li { align-items: flex-start; font-size: 15px; }
+.dnevnik b { font-size: 15px; }
+.izbor { display: grid; gap: 10px; }
+.izbor label { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; font-weight: 400; cursor: pointer; }
+.izbor label:has(:checked) { border-color: var(--navy); background: var(--tint); }
+.izbor input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--navy); }
+.izbor span { display: grid; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.izbor b { font-size: 16px; font-weight: 600; color: var(--navy); }
+.kakvo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 18px; }
+.kakvo > div { border-top: 2px solid var(--navy); padding-top: 14px; display: grid; gap: 6px; align-content: start; }
+.kakvo h3 { margin: 0; font-size: 18px; font-weight: 650; }
+@media (max-width: 760px) {
+  .lenta nav, .koy span { display: none; }
+  main { padding: 28px 16px 40px; }
+  h1 { font-size: 34px; }
+  .karta { padding: 20px 18px; }
+  .uslugi .karta { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .uslugi .karta .buton { justify-self: start; }
+  .dve-karti, .dve-karti.ravni, .kakvo { grid-template-columns: minmax(0, 1fr); }
+  .dolu { position: sticky; bottom: 0; display: flex; padding: 0 6px 8px; background: var(--paper); border-top: 1px solid var(--line); }
+  .dolu a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 62px; border-top: 3px solid transparent; font-size: 13px; color: var(--ink-2); text-decoration: none; }
+  .dolu a[aria-current] { border-top-color: var(--gold); font-weight: 650; color: var(--navy); }
+}

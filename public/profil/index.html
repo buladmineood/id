@@ -8,12 +8,22 @@
 <link rel="icon" href="/brand/favicon.svg">
 <link rel="stylesheet" href="/brand/colors.css">
 <link rel="stylesheet" href="/obshto/id.css">
+<link rel="stylesheet" href="profil.css">
 </head>
 <body>
-<header class="gore"><div><a href="/profil/"><img src="/brand/buladmin-horizontal-cyrillic-reversed.svg" alt="БУЛАДМИН, моят профил"></a><button type="button" class="link" id="izlez">Изход</button></div></header>
+<header class="lenta"><div>
+  <a href="#uslugi"><img src="/brand/buladmin-horizontal-cyrillic-color.svg" alt="БУЛАДМИН, моят профил" width="158" height="34"></a>
+  <nav aria-label="Профил"><a href="#uslugi">Услуги</a><a href="#danni">Лични данни</a><a href="#zashtita">Защита</a></nav>
+  <div class="koy"><span id="koy"></span><button type="button" class="link" id="izlez">Изход</button></div>
+</div></header>
 <p class="proba" id="proba" hidden>Прототип за локална проба. Данните са примерни.</p>
-<main><div id="ekran" aria-live="polite"><p>Зареждане…</p></div></main>
-<footer>БУЛАДМИН ЕООД · <a href="mailto:call@buladmin.eu">call@buladmin.eu</a></footer>
+<main><div id="ekran"><p>Зареждане…</p></div></main>
+<footer>БУЛАДМИН · <a href="/lichni-danni/">Как пазим личните ви данни</a> · <a href="mailto:call@buladmin.eu">call@buladmin.eu</a></footer>
+<nav class="dolu" aria-label="Профил, телефон">
+  <a href="#uslugi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Услуги</a>
+  <a href="#danni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>Лични данни</a>
+  <a href="#zashtita"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>Защита</a>
+</nav>
 <script type="module" src="app.js"></script>
 </body>
 </html>
