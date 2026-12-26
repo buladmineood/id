@@ -12,7 +12,7 @@ function denya(ms) {
 }
 const koga = (ms) => (ms ? `${denya(ms)}, ${chas(ms)}` : 'още не');
 const broi = (n, edno, mnogo) => `${n} ${n === 1 ? edno : mnogo}`;
-const USLUGI = { portal: 'Портал', cloud: 'Cloud', bulvhod: 'БулВход' };
+const USLUGI = { portal: 'Портал', cloud: 'Cloud', booking: 'Резервации', bulvhod: 'БулВход' };
 const ROLI = { dlazhnostno: 'Длъжностно лице', poddrazhka: 'Поддръжка', upravitel: 'Управител' };
 const NACHIN = { google: 'Google', microsoft: 'Microsoft' };
 const STAVA = {
@@ -56,7 +56,7 @@ const EKRANI = {
     return h`<div><h1>${!i ? 'Табло' : zakasneli ? broi(zakasneli, 'искане чака отговор днес', 'искания чакат отговор днес') : i.length ? 'Всичко е в срок' : 'Няма отворени искания'}</h1>${i && h`<p>${a.otvoreni ? `Отворени: ${broi(a.otvoreni, 'искане', 'искания')}.` : 'Новите искания за лични данни излизат тук.'}</p>`}</div>
     ${i?.length > 0 && h`<section class="karta"><h2>Чака ви</h2>${i.map((x) => h`<div class="red chaka"><p><b>${a.vidove[x.vid]}, ${chovekat(x)}</b><br><span class="s">Подадено ${denya(x.ot)}</span></p>${srok(x)}<a class="buton vtori" href="#iskaniya/${x.n}">Отворете</a></div>`)}</section>`}
     <div class="dve-karti ravni"><section class="karta"><h2>Профилите</h2>${fakt('Всички', t.hora)}${fakt('Нови за 7 дни', t.novi)}${fakt('С код от телефона', t.sKod)}${moga('hora') && h`<a href="#hora">Вижте хората</a>`}</section>
-      <section class="karta"><h2>Услугите</h2>${['portal', 'cloud'].map((u) => fakt(USLUGI[u], broi(t.uslugi.find((x) => x.usluga === u)?.hora ?? 0, 'човек', 'души')))}${fakt('БулВход', 'с отделен вход')}<a href="#uslugi">Повече</a></section></div>
+      <section class="karta"><h2>Услугите</h2>${['portal', 'cloud', 'booking'].map((u) => fakt(USLUGI[u], broi(t.uslugi.find((x) => x.usluga === u)?.hora ?? 0, 'човек', 'души')))}${fakt('БулВход', 'с отделен вход')}<a href="#uslugi">Повече</a></section></div>
     ${t.zhurnal && h`<section class="karta"><h2>Последно от екипа</h2>${t.zhurnal.length ? hod(t.zhurnal.map(redZhurnal)) : h`<p class="s">Още няма.</p>`}<a href="#zhurnal">Целият журнал</a></section>`}`;
   },
   async iskaniya(n) {
@@ -85,7 +85,7 @@ const EKRANI = {
   async uslugi() {
     const { uslugi } = await cheti('admin/uslugi'), na = (u) => uslugi.find((x) => x.usluga === u);
     return h`<div><h1>Услуги и връзки</h1><p>Кои услуги влизат през id и колко хора ги ползват.</p></div>${tablitsa(['Услуга', 'Влизане', 'Свързани хора', 'Влизали за 30 дни', 'Последно влизане'], [
-      ...['portal', 'cloud'].map((u) => [h`<b>${USLUGI[u]}</b>`, u === 'cloud' ? 'от id или с КЕП' : 'само от id', na(u)?.hora ?? 0, na(u)?.aktivni ?? 0, koga(na(u)?.posledno)]), [h`<b>БулВход</b>`, 'отделно, в БулВход', '', '', '']])}`;
+      ...['portal', 'cloud', 'booking'].map((u) => [h`<b>${USLUGI[u]}</b>`, u === 'cloud' ? 'от id или с КЕП' : 'само от id', na(u)?.hora ?? 0, na(u)?.aktivni ?? 0, koga(na(u)?.posledno)]), [h`<b>БулВход</b>`, 'отделно, в БулВход', '', '', '']])}`;
   },
   async ekip() {
     const { ekip } = await cheti('admin/ekip');
