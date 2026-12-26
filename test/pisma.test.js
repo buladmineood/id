@@ -30,6 +30,8 @@ test('връзката отива само до човека, от кутият�
   expect(nov.message.toRecipients).toEqual([{ emailAddress: { address: 'a@example.com' } }]);
   expect(nov.saveToSentItems).toBe(false);
   expect(nov.message.body.content).toContain(`href="${ID}/vhod/?z=${Z}#t=${T}"`);
+  expect(nov.message.body.content).toContain(`>${ID}/vhod/?z=${Z}#t=${T}</a>`); // адресът се вижда и без бутон
+  expect(star.message.body.content).toContain(`>${ID}/vhod/#t=${T}</a>`);
   expect(nov.message.body.content).toContain('12:05'); // българско време
   expect(star.message.body.content).toContain(`href="${ID}/vhod/#t=${T}"`);
   expect(star.message.subject).not.toBe(nov.message.subject);

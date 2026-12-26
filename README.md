@@ -126,3 +126,7 @@ http://localhost:8790/api/oauth/google/obratno
 - Колоните `buladminId`: в портала с `worker/scripts/add-columns.ps1`, в Cloud с `npm run provision`.
 - Преглед на `/lichni-danni/` от длъжностното лице по защита на данните и юрист. Условия за ползване още няма.
 - Смяна на ключа за подпис и общ изход от всички услуги.
+
+## Статистика
+
+`public/obshto/statistika.js` пита за съгласие и чак тогава отваря скрита рамка от www.buladmin.eu/statistika-id/ с Google Analytics (`GTM-M69JT9DB`). Не слагайте кода на Google направо тук: така би получил достъп до паролите и връзките за вход. В `/admin/` статистика няма.
