@@ -45,7 +45,7 @@ async function otvori(t) {
   $('#p-red-parola').hidden = Boolean(d);
   $('#b-aktivirai').textContent = !d ? 'Продължете' : v.nov ? 'Създайте профила' : 'Свържете и влезте';
   if (d) {
-    $('#a-znak').replaceChildren($(`#d-${v.nachin} svg`).cloneNode(true));
+    $('#a-znak').replaceChildren($(`#d-${v.nachin} :is(svg, img)`).cloneNode(true));
     $('#a-ime').textContent = v.ime || d;
     $('#a-imeyl').textContent = v.imeyl;
     ekran('aktivirai', v.nov ? 'Нов профил' : 'Вече имате профил', v.nov ? `От ${d} получаваме само името и имейла Ви. После влизате с един бутон.` : `Свържете го с ${d} и после ще влизате и така.${v.imaParola ? ' Паролата Ви остава.' : ''}`);

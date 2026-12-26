@@ -65,7 +65,7 @@
 | Microsoft не доказва имейла (обичайно при служебен акаунт) | „Проверете пощата си“ и връзка по имейл, само първия път |
 | Отказ или прекъсване | Какво е станало и други начини за вход |
 
-Бутоните следват [правилата на Google](https://developers.google.com/identity/branding-guidelines) и [на Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps): цял надпис „Влезте с…“, цветен знак на бял фон, еднаква големина. Шрифтът е Onest, а не техният. Преди пускане знакът на Google се сменя с официалния файл с преливащи цветове: сегашните правила искат него.
+Бутоните следват [правилата на Google](https://developers.google.com/identity/branding-guidelines) и [на Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps): цял надпис „Влезте с…“, цветен знак на бял фон, еднаква големина. Шрифтът е Onest, а не техният. Знакът на Google е от официалния му пакет (`signin-assets.zip`), в `public/brand/google-g.png`.
 
 **Администрация**:
 

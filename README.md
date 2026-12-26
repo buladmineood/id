@@ -48,7 +48,6 @@ npm run proba:portal -- ../portal    # порталът на http://localhost:87
 ## Преди пускане
 
 - Изпращане на писма (`src/pisma.js`). Дотогава публикувана версия отговаря „Входът още не е отворен“.
-- Официалният знак на Google с преливащи цветове за бутона.
 - Google и Microsoft: адрес за връщане `/api/oauth/<google|microsoft>/obratno` и тайните им.
 - Тайната `USLUGA_PORTAL_TAYNA` в id и `BULADMIN_ID_SECRET` в портала, с една и съща стойност.
 - Колоните `buladminId` в таблиците „Клиенти“ и „Акаунти“ и изборът `buladmin` в „Вход чрез“.
