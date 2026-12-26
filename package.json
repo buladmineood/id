@@ -6,7 +6,8 @@
     "dev": "cf dev",
     "build": "cf build",
     "test": "vitest run",
-    "proba:portal": "node portal/proba.mjs"
+    "proba:portal": "node portal/proba.mjs",
+    "proba:sharepoint": "vitest run --config sharepoint/proba.config.js"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",
