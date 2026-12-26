@@ -12,7 +12,7 @@ function denya(ms) {
 }
 const koga = (ms) => (ms ? `${denya(ms)}, ${chas(ms)}` : 'още не');
 const broi = (n, edno, mnogo) => `${n} ${n === 1 ? edno : mnogo}`;
-const USLUGI = { portal: 'Портал', cloud: 'Cloud', booking: 'Резервации', bulvhod: 'БулВход' };
+const USLUGI = { portal: 'Портал', cloud: 'Cloud', booking: 'Booking', bulvhod: 'БулВход' };
 const ROLI = { dlazhnostno: 'Длъжностно лице', poddrazhka: 'Поддръжка', upravitel: 'Управител' };
 const NACHIN = { google: 'Google', microsoft: 'Microsoft' };
 const STAVA = {
