@@ -12,6 +12,7 @@ export { Profili, Parolnik };
 
 const MAKS_TYALO = 16 * 1024, DEN = 86_400_000, SKORO_MS = 15 * 60_000;
 const ISKANIYA = { kopie: 'Копие на данните', popravka: 'Поправка', iztrivane: 'Изтриване', drugo: 'Друго право' };
+const SPRYAN = 'Профилът е спрян. Пишете на call@buladmin.eu.';
 const otgovor = (x, status = 200) => Response.json(x, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const otkaz = (status, greshka) => otgovor({ greshka }, status);
 const kato = (r) => (r.greshka ? otkaz(r.status, r.greshka) : otgovor(r));
@@ -74,7 +75,7 @@ export default {
     const klyuchUstroystvo = otBiskvitka(req, 'ustroystvo') ?? slucheen(), ustroystvo = ustroystvoNa(req);
     const otkade = (zapomni) => ({ ustroystvo, klyuchUstroystvo, zapomni: zapomni === true });
     const sledVhod = (s, zapomni) => [biskvitka('sesiya', s.token, zapomni === true ? ZAPOMNENA_MS : SESIYA_MS), biskvitka('ustroystvo', klyuchUstroystvo, 400 * DEN), znak(env, zapomni === true ? ZAPOMNENA_MS : SESIYA_MS)];
-    const vlyazal = (s, zapomni) => sBiskvitki(otgovor({ ok: true, ...(s.chakaKod && { kod: true }) }), ...sledVhod(s, zapomni));
+    const vlyazal = (s, zapomni) => (s.spryan ? otkaz(403, SPRYAN) : sBiskvitki(otgovor({ ok: true, ...(s.chakaKod && { kod: true }) }), ...sledVhod(s, zapomni)));
 
     // ---- Google и Microsoft
     /** Къде да отиде човекът: { kam, state } или null. */
@@ -107,6 +108,7 @@ export default {
       const svarzan = await profili.svarzaniyat(c.klyuch);
       if (svarzan) {
         const s = await profili.sesiya(svarzan, dostavchik, otkade(pomni.zapomni));
+        if (s.spryan) return kam(`/vhod/?greshka=spryan&${z}`, krai);
         return kam(`/vhod/?${s.chakaKod ? 'kod=1&' : ''}${z}`, krai, ...sledVhod(s, pomni.zapomni));
       }
       // Първи път с този акаунт: свързва се, когато имейлът е доказан, направо от доставчика или с писмо.
@@ -154,7 +156,7 @@ export default {
         const chaka = otBiskvitka(req, 'svarzhi'), svarzhi = chaka && (await profili.vzemi('svarzhi', chaka));
         const s = await profili.otvoriVrazka(String(t.t), { ime, svarzhi, otpechatak: nova && (await parolnik().otpechatak(nova)), ...otkade(t.zapomni) });
         if (!s) return otkaz(410, 'Връзката вече не важи. Поискайте нова.');
-        if (nova && !v.nov && !s.chakaKod) ctx.waitUntil(pisma.novaParola(env, url.origin, v.imeyl));
+        if (nova && !v.nov && !s.chakaKod && !s.spryan) ctx.waitUntil(pisma.novaParola(env, url.origin, v.imeyl));
         return vlyazal(s, t.zapomni);
       }
       case 'POST parola': {
@@ -177,7 +179,7 @@ export default {
     }
     const { profil } = az;
     const smenenKod = (r, vklyuchen) => { if (!r.greshka) ctx.waitUntil(pisma.kodat(env, url.origin, az.imeyl, vklyuchen)); return kato(r); };
-    if (put.startsWith('/api/admin/')) return kato(await admin.otgovori(env, profili, az, `${req.method} ${put.slice(11)}`, t, { token, ustroystvo, pismo: (imeyl) => ctx.waitUntil(pisma.mahnatKod(env, url.origin, imeyl)) }));
+    if (put.startsWith('/api/admin/')) return kato(await admin.otgovori(env, profili, az, `${req.method} ${put.slice(11)}`, t, { token, ustroystvo, vidove: ISKANIYA, imeylLi, pisma: { kod: (imeyl) => ctx.waitUntil(pisma.mahnatKod(env, url.origin, imeyl)), otgovor: (imeyl, x) => pisma.iskaneOtgovor(env, url.origin, imeyl, x) } }));
     switch (`${req.method} ${put.slice(5)}`) {
       case 'POST prodalzhi': return kato(await oidc.prodalzhi(env, url, profili, az, t));
       case 'GET profil': {
@@ -217,9 +219,8 @@ export default {
         if (!vid) return otkaz(422, 'Изберете какво искате.');
         if ((vid === 'popravka' || vid === 'drugo') && !opisanie) return otkaz(422, 'Опишете какво искате.');
         if (!(await profili.dopuska(`iskane|${profil}`, 5, DEN))) return otkaz(429, 'Подадохте няколко искания днес. За още пишете на dpo@buladmin.eu.');
-        // Записва се само стигнало искане: срокът за отговор тече от него.
-        if (!(await pisma.iskane(env, { vid: ISKANIYA[vid], opisanie, ime: az.ime, imeyl: az.imeyl, profil }))) return otkaz(502, 'Искането не е изпратено. Опитайте пак или пишете на dpo@buladmin.eu.');
-        await profili.iskane(profil, vid);
+        await profili.iskane(profil, vid, opisanie); // вижда се в администрацията; писмото е само известие
+        ctx.waitUntil(pisma.iskane(env, { vid: ISKANIYA[vid], opisanie, ime: az.ime, imeyl: az.imeyl, profil }));
         return otgovor({ ok: true });
       }
       case 'POST izlezot': await profili.krayNaSesiya(profil, t.id ? String(t.id) : null, az.sesiya); return otgovor({ ok: true });

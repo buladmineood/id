@@ -1,23 +1,84 @@
-/* Тъмно меню отляво: администрацията да не се бърка с профила на клиента. */
+/* Администрацията по одобрения дизайн: docs/ekrani/Adm*.png. Тъмно меню отляво, за да не се бърка с профила на клиента. */
 body.admin { flex-direction: row; }
-.admin > header { flex: none; width: 250px; min-height: 100vh; padding: 28px 16px; background: var(--navy); color: #fff; display: flex; flex-direction: column; }
-.admin > header img { height: 40px; width: auto; align-self: flex-start; margin: 0 14px 10px; }
+.admin > header { flex: none; position: sticky; top: 0; align-self: flex-start; width: 236px; height: 100vh; overflow: auto; padding: 26px 16px; background: var(--navy); color: #fff; display: flex; flex-direction: column; }
+.admin > header img { height: 36px; width: auto; align-self: flex-start; margin: 0 14px 10px; }
 .admin > header > p { margin: 0 14px 28px; font-size: 15px; }
-.admin nav a { display: block; padding: 11px 14px; border-radius: 8px; color: #fff; text-decoration: none; }
-.admin nav a[aria-current] { background: var(--navy-2); font-weight: 600; }
-.dolu { margin-top: auto; padding: 16px 14px 0; border-top: 1px solid var(--navy-2); display: grid; justify-items: start; }
-.dolu button { color: #fff; }
-.admin main { margin: 0; padding: 40px; }
-.admin main .karta { max-width: 720px; }
-.tarsene { grid-template-columns: 1fr auto; align-items: end; max-width: 720px; margin-bottom: 28px; }
-.tarsene .greshka { grid-column: 1 / -1; }
-.red b { font-weight: 600; }
-.zelen { color: var(--ok); font-weight: 600; }
-@media (max-width: 760px) {
+.admin nav { display: grid; gap: 4px; }
+.admin nav a { display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 6px; color: #fff; text-decoration: none; }
+.admin nav a:hover { background: var(--navy-2); }
+.admin nav a[aria-current] { background: var(--navy-2); font-weight: 650; }
+.admin nav b { color: var(--gold-soft); }
+.dolu { margin-top: auto; padding: 16px 14px 0; border-top: 1px solid var(--navy-2); display: grid; justify-items: start; font-size: 15px; }
+.dolu span { overflow-wrap: anywhere; }
+.dolu button { color: #fff; font-size: 15px; }
+.admin main { max-width: 1120px; margin: 0; padding: 40px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.admin main p { margin: 0; }
+.admin h1 { margin: 0; font-size: 34px; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.admin h1 + p { margin-top: 8px !important; max-width: 640px; color: var(--ink-2); }
+.admin h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.admin .karta { margin: 0; padding: 24px; border-radius: 10px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.karta > a:not(.buton), .admin main > a { align-self: flex-start; }
+.tyasna { max-width: 620px; }
+.glava { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.glava .buton { flex: none; }
+.kolona { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.dve-karti { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dve-karti.ravni { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin .red { padding: 12px 0; border-top: 1px solid var(--line); }
+.admin .red b { font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.admin .red p { flex: 1; min-width: 0; }
+.admin .red p b { text-align: left; }
+.karta > h2 + .red { margin-top: 0; }
+.karta > .red + .red { margin-top: -14px; }
+.chaka > b { width: 190px; }
+.ok { color: var(--ok); } .zle { color: var(--zle); } .vnimanie { color: var(--gold-ink); }
+.tekst { white-space: pre-line; overflow-wrap: anywhere; }
+.nomer { font-size: 13px; overflow-wrap: anywhere; }
+.saobshtenie { padding: 14px 18px; background: var(--tint); border-radius: 6px; font-weight: 600; }
+.butoni { display: flex; flex-wrap: wrap; gap: 12px; }
+select, textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; min-height: 46px; padding: 9px 12px; background: #fff; border: 1px solid #85806F; border-radius: 8px; }
+textarea { min-height: 120px; resize: vertical; }
+.filtri, .tarsene { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.filtri label:first-child, .tarsene label { flex: 1; max-width: 460px; }
+.tarsene .greshka { flex-basis: 100%; }
+#spisak { display: grid; gap: 14px; }
+.ramka { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 14px 16px; text-align: left; font-size: 14px; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--navy); }
+td { padding: 16px; vertical-align: middle; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+tbody tr:first-child td { border-top: 0; }
+td b { font-weight: 600; }
+td .s { display: block; }
+.hod { list-style: none; margin: 0; padding: 0; }
+.hod li { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.hod time { flex: none; width: 104px; font-size: 14px; color: var(--ink-2); }
+.hod li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.hod b { font-weight: 600; }
+details { border-top: 1px solid var(--line); }
+details:first-child { border-top: 0; }
+summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+details p { margin-bottom: 14px !important; font-size: 15px; }
+@media (max-width: 900px) {
   body.admin { flex-direction: column; }
-  .admin > header { width: 100%; min-height: 0; padding: 14px 16px; }
-  .admin > header > p { margin-bottom: 10px; }
-  .dolu { margin-top: 12px; padding-top: 10px; display: flex; width: 100%; justify-content: space-between; align-items: center; }
-  .admin main { padding: 24px 16px; }
-  .tarsene { grid-template-columns: 1fr; }
+  .admin > header { position: static; width: 100%; height: auto; padding: 14px 16px; }
+  .admin > header > p { display: none; }
+  .admin > header img { margin: 0 0 10px; }
+  .admin nav { display: flex; flex-wrap: wrap; }
+  .admin nav a { padding: 0 12px; gap: 8px; min-height: 44px; }
+  .dolu { margin-top: 10px; padding: 8px 0 0; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
+  .dolu button { margin-left: auto; }
+  .admin main { padding: 24px 16px 40px; }
+  .admin h1 { font-size: 28px; }
+  .glava { flex-direction: column; align-items: flex-start; }
+  .dve-karti, .dve-karti.ravni { grid-template-columns: minmax(0, 1fr); }
+  .chaka { flex-wrap: wrap; } .chaka p { flex-basis: 100%; } .chaka > b { width: auto; text-align: left; }
+}
+@media (max-width: 620px) {
+  thead { position: absolute; clip-path: inset(50%); }
+  tr { display: block; padding: 14px 16px; border-top: 1px solid var(--line); }
+  tbody tr:first-child { border-top: 0; }
+  td { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border: 0; text-align: right; }
+  td:empty { display: none; }
+  td:first-child { display: block; text-align: left; }
+  td:not(:first-child)::before { content: attr(data-k); flex: none; color: var(--ink-2); font-size: 14px; }
 }

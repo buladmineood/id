@@ -15,7 +15,6 @@ function denya(ms, month = 'long') {
   return new Date(ms).toLocaleDateString('bg-BG', { ...SOFIA, day: 'numeric', month, ...(den(ms).slice(0, 4) !== den(Date.now()).slice(0, 4) && { year: 'numeric' }) });
 }
 const koga = (ms) => (/^\d/.test(denya(ms)) ? denya(ms) : `${denya(ms)}, ${chas(ms)}`);
-const sMesets = (ms) => { const d = new Date(ms), m = d.getMonth(); d.setMonth(m + 1); if (d.getMonth() !== (m + 1) % 12) d.setDate(0); return d.getTime(); };
 
 let p, rezhim = { vlizane: {} }, usluga = {}, kodove = null, nov = null, otvoreno = '', saobshtenie = '';
 const IKONA = {
@@ -27,10 +26,12 @@ const IKONA = {
 const STAVA = {
   profil: () => 'Създаден профил', vlizane: () => 'Влизане в профила', parola: () => 'Нова парола', kod: (x) => `Код от телефона: ${x}`,
   svarzan: (x) => `Свързан ${DOSTAVCHITSI[x] ?? x}`, razvarzan: (x) => `Премахнат ${DOSTAVCHITSI[x] ?? x}`, izlizane: (x) => (x ? 'Изход от всички други устройства' : 'Изход от друго устройство'),
+  spryan: () => 'БУЛАДМИН спря профила', pusnat: () => 'БУЛАДМИН пусна профила отново', iskaneOtgovor: (x) => ({ izpalneno: 'Искането ви е изпълнено', otkazano: 'Искането ви е отказано', udalzheno: 'Срокът на искането ви е удължен' }[x] ?? 'Отговор по искане'),
+  adminIskane: () => 'Отворихте искане в администрацията', adminNovo: () => 'Записахте искане в администрацията', adminIzpalni: () => 'Изпълнихте искане в администрацията', adminOtkazhi: () => 'Отказахте искане в администрацията', adminUdalzhi: () => 'Удължихте срок в администрацията', adminSpri: () => 'Спряхте чужд профил в администрацията', adminPusni: () => 'Пуснахте чужд профил в администрацията', adminEkip: () => 'Променихте екипа на администрацията',
   kodMahnat: () => 'БУЛАДМИН махна кода от телефона по ваша молба', adminTarsi: () => 'Отворихте чужд профил в администрацията', adminKod: () => 'Махнахте кода на друг човек в администрацията',
   novaUsluga: (x) => `Първо влизане в ${usluga[x] ?? x}`, usluga: (x) => `Влизане в ${usluga[x] ?? x}`, iskane: (x) => `Искане: ${(ISKANIYA[x] ?? x).toLowerCase()}`,
 };
-const PODROBNO = { vlizane: (x) => x, novaUsluga: () => 'Услугата получи името и имейла ви', parola: () => 'Другите устройства излязоха от профила', iskane: () => 'Изпратено до длъжностното лице по защита на данните' };
+const PODROBNO = { vlizane: (x) => x, novaUsluga: () => 'Услугата получи името и имейла ви', parola: () => 'Другите устройства излязоха от профила', iskane: () => 'Записано при длъжностното лице по защита на данните' };
 const zaUsluga = (u) => (u.vklyuchena ? 'автоматично, с този профил' : u.otdelen ? `отделно, в ${u.ime}` : 'засега с отделен профил');
 
 const EKRANI = {
@@ -47,7 +48,7 @@ const EKRANI = {
     <section class="karta"><h2>В този профил</h2><form id="f-ime"><label>Име и фамилия<input name="ime" autocomplete="name" maxlength="120" value="${p.ime}" required></label><p class="greshka" role="alert"></p><button class="buton vtori">Запазете името</button></form>
       <dl class="fakti"><div><dt>Имейл</dt><dd>${p.imeyl}, потвърден</dd></div><div><dt>Създаден</dt><dd>${koga(p.sazdaden)}</dd></div></dl>
       <button type="button" class="link" data-a="svali">Свалете данните от този профил</button>
-      ${p.iskaniya.length > 0 && h`<h2>Исканията ви</h2><ul class="redove">${p.iskaniya.map((x) => h`<li><span><b>${ISKANIYA[x.vid] ?? x.vid}</b><span class="s">Подадено ${koga(x.koga)}, отговор до ${denya(sMesets(x.koga))}</span></span></li>`)}</ul>`}</section>
+      ${p.iskaniya.length > 0 && h`<h2>Исканията ви</h2><ul class="redove">${p.iskaniya.map((x) => h`<li><span><b>${ISKANIYA[x.vid] ?? x.vid}</b><span class="s">Подадено ${koga(x.koga)}, ${{ izpalneno: 'изпълнено', otkazano: 'отказано' }[x.sastoyanie] ? `${{ izpalneno: 'изпълнено', otkazano: 'отказано' }[x.sastoyanie]} ${koga(x.kray)}` : `отговор до ${denya(x.srok)}`}</span></span></li>`)}</ul>`}</section>
   </div>
   <section><h2>Какво пази всяка услуга</h2><div class="kakvo"><div><h3>Портал</h3><p class="s">Име, контакти, заявки и документи.</p><p class="s">За да изпълним заявката ви.</p></div><div><h3>Cloud</h3><p class="s">Име, имейл и данните, които въвеждате за фирмата си.</p><p class="s">За договора и по счетоводния закон.</p></div><div><h3>БулВход</h3><p class="s">Име, обект във входа и плащания.</p><p class="s">По възлагане от етажната собственост. Пазят се в БулВход.</p></div></div></section>`,
 
@@ -65,7 +66,7 @@ const EKRANI = {
 };
 function kodat() {
   if (kodove) return h`<li class="shiroko"><b>Запазете резервните кодове</b><p class="s">Всеки влиза по веднъж, ако загубите телефона. Показват се само сега.</p><ul class="kodove">${kodove.map((x) => h`<li>${x}</li>`)}</ul><button type="button" class="buton" data-a="zapazih">Запазих ги</button></li>`;
-  if (nov) return h`<li class="shiroko"><p class="s">Сканирайте с приложение за кодове, например Google Authenticator или Microsoft Authenticator.</p>${qr(nov.adres, 'QR код за приложението за кодове')}<p class="s">Или въведете ключа ръчно:</p><p class="tayna">${nov.tayna}</p><form id="f-kod"><label>Кодът, който показва приложението<input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label><p class="greshka" role="alert"></p><button class="buton">Включете</button></form></li>`;
+  if (nov) return h`<li class="shiroko"><p class="s">Сканирайте с приложение за кодове, например Google Authenticator или Microsoft Authenticator.</p>${qr(nov.adres, 'QR код за приложението за кодове')}<p class="s">На този телефон ли е приложението? <a href="${nov.adres}">Отворете го оттук</a> или въведете ключа ръчно:</p><p class="tayna">${nov.tayna}</p><form id="f-kod"><label>Кодът, който показва приложението<input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label><p class="greshka" role="alert"></p><button class="buton">Включете</button></form></li>`;
   return p.vtori && otvoreno === 'kod' && h`<li class="shiroko"><form id="f-spri"><label>Код, за да го изключите<input name="kod" autocomplete="one-time-code" maxlength="10" required></label><p class="greshka" role="alert"></p><button class="buton vtori">Изключете</button></form></li>`;
 }
 
