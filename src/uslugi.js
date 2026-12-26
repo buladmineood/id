@@ -6,7 +6,7 @@ export const USLUGI = {
     osnova: (env) => env.PORTAL_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_PORTAL_TAYNA,
   },
   cloud: { ime: 'Cloud', opisanie: 'Клиенти, оферти и фактури за фирми', adres: 'https://cloud.buladmin.eu/' },
-  bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на етажната собственост', adres: 'https://www.bulvhod.eu/' },
+  bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на етажната собственост', adres: 'https://www.bulvhod.eu/', otdelen: true },
 };
 
 /** Името след „в“ и „към“: „Вход в портала“. */
@@ -20,5 +20,5 @@ export function klient(env, id) {
 /** За екрана „Моите услуги“. */
 export const spisak = (env) => Object.entries(USLUGI).map(([id, u]) => {
   const vklyuchena = Boolean(klient(env, id));
-  return { id, ime: u.ime, vIzrechenie: imeV(u), opisanie: u.opisanie, vklyuchena, adres: vklyuchena ? u.osnova(env) + u.nachalo : u.adres };
+  return { id, ime: u.ime, vIzrechenie: imeV(u), opisanie: u.opisanie, vklyuchena, otdelen: u.otdelen === true, adres: vklyuchena ? u.osnova(env) + u.nachalo : u.adres };
 });
