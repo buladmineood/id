@@ -1,0 +1,39 @@
+/* Страницата за вход по одобрения дизайн: docs/ekrani/Vhod*.png. Общото е в /obshto/id.css. */
+.dve-koloni { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.lice { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 40px; padding: 48px; background: var(--navy); color: #fff; }
+.lice > img { position: relative; display: block; width: 186px; height: 40px; }
+.lice > svg { position: absolute; right: -90px; bottom: -70px; width: 560px; height: 500px; }
+.lice > div { position: relative; display: grid; gap: 14px; max-width: 440px; }
+.lice h1 { margin: 0; font-size: 48px; line-height: 1.08; letter-spacing: -.03em; font-weight: 700; }
+.lice p { margin: 0; font-size: 18px; line-height: 1.5; color: #E4E8EF; }
+main { max-width: none; margin: 0; padding: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.forma, .forma > section, .forma form { display: flex; flex-direction: column; gap: 20px; }
+.forma { width: 100%; max-width: 400px; }
+.forma p { margin: 0; }
+.forma a:not(.buton, .dostavchik):hover, .link:hover { color: var(--gold-ink); }
+.uvod { display: grid; gap: 8px; }
+.uvod h2 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.022em; font-weight: 650; }
+.uvod p { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.forma label { gap: 7px; font-size: 15px; }
+.forma label.otmetka { gap: 10px; min-height: 44px; font-size: 16px; }
+.forma input:not([type=checkbox]) { min-height: 50px; padding: 0 14px; border-radius: 6px; font-size: 17px; font-weight: 400; }
+.forma input[type=checkbox] { margin: 0; }
+.forma .buton { width: 100%; min-height: 52px; border-radius: 6px; line-height: 1.2; }
+.dostavchitsi { margin: 0; }
+.dostavchik { grid-template-columns: 22px minmax(0, 1fr) 22px; min-height: 50px; border-radius: 6px; line-height: 1.3; }
+.dostavchik > :is(img, svg) { display: block; width: 22px; height: 22px; }
+.forma .ili { margin: 8px 0 0; }
+.link { display: flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0; text-underline-offset: 4px; }
+.dve { gap: 0 20px; }
+.drebno { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.akaunt { margin: 0; padding: 16px; border-radius: 6px; }
+.akaunt p { display: grid; gap: 1px; min-width: 0; }
+#a-ime { font-size: 17px; font-weight: 600; }
+#a-znak { border-radius: 6px; }
+@media (max-width: 760px) {
+  .dve-koloni { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .lice { min-height: 236px; padding: 24px 20px; }
+  .lice > svg { display: none; }
+  .lice h1 { font-size: 32px; }
+  main { justify-content: flex-start; padding: 28px 20px 40px; }
+}
