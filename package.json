@@ -6,6 +6,7 @@
     "dev": "cf dev",
     "dev:istinski": "node -e \"process.env.ISTINSKI_VHOD='1';require('child_process').spawn('npx cf dev',{shell:true,stdio:'inherit'})\"",
     "build": "cf build",
+    "deploy": "cf deploy --secrets-file .dev.vars",
     "test": "vitest run",
     "proba:portal": "node portal/proba.mjs",
     "proba:sharepoint": "vitest run --config sharepoint/proba.config.js"

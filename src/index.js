@@ -45,6 +45,9 @@ let bazata = false; // проверява се веднъж за всяко ко
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), put = url.pathname, pishe = req.method === 'POST', ip = req.headers.get('CF-Connecting-IP');
+    // Публикуваната версия работи само по https: паролата не бива да мине открито по мрежата.
+    if (env.OBSHT_DOMEYN && url.protocol === 'http:') { url.protocol = 'https:'; return new Response(null, { status: 301, headers: { Location: url.href } }); }
+    if (!/^\/(api|oauth|\.well-known)\//.test(put)) return env.STRANITSI.fetch(req);
     const profili = obekt(ctx.exports, 'Profili', 'profili');
     /** Връзката отива по пощата, след като отговорът е тръгнал: по времето не личи има ли профил. */
     const pratiVrazka = (imeyl, t, z) => ctx.waitUntil(profili.vizhVrazka(t).then((v) => v && pisma.vrazka(env, url.origin, imeyl, { t, z, nov: v.nov, do: v.do })));

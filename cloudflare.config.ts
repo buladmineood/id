@@ -1,16 +1,18 @@
-import { bindings, defineConfig, exports } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
-// Прототип: няма домейн и не се публикува. PRIMER показва връзките от писмата на екрана и важи само локално.
+// PRIMER показва връзките от писмата на екрана и важи само локално.
 // Празно OTVOREN затваря публикуваната версия, докато няма писма, условия и политика за лични данни.
 export default defineConfig(({ mode }) => ({
+  accountId: "936eef401ba0c57af7ed70b06505bf6e", // профилът в Cloudflare, в който е buladmin.eu
   worker: {
     name: "buladmin-id",
     compatibilityDate: "2026-12-17",
     compatibilityFlags: ["nodejs_compat"], // scrypt за паролите
     entrypoint: "./src/index.js",
     observability: { enabled: true, logs: { enabled: true } },
-    assets: { runWorkerFirst: ["/api/*", "/oauth/*", "/.well-known/*"], notFoundHandling: "404-page" },
+    assets: { runWorkerFirst: true, notFoundHandling: "404-page" }, // и страниците минават през Worker-а: той праща http към https
     env: {
+      STRANITSI: bindings.assets(),
       PRIMER: bindings.text(mode === "production" ? "" : "1"),
       OTVOREN: bindings.text(""),
       OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
@@ -31,6 +33,10 @@ export default defineConfig(({ mode }) => ({
         SP_TENANT: bindings.secret(), SP_KLIENT: bindings.secret(), SP_KLYUCH: bindings.secret(), SP_SERTIFIKAT: bindings.secret(), SP_SAYT: bindings.secret(),
       }),
     },
+    // Маршрут, както при портала: DNS записът на id.buladmin.eu остава, а Worker-ът отговаря вместо него.
+    ...(mode === "production" && { triggers: [triggers.fetch({ pattern: "id.buladmin.eu/*", zone: "buladmin.eu" })] }),
+    workersDev: false,
+    previewUrls: false,
     exports: {
       Profili: exports.durableObject({ storage: "sqlite" }),
       Parolnik: exports.durableObject({ storage: "sqlite" }),
