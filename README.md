@@ -2,7 +2,7 @@
 
 Общият вход и профилът на БУЛАДМИН: един профил за портала, а после и за Cloud.
 БулВход остава с отделен вход: той пази данните си, а id ще ги показва.
-Това е прототип. Работи само локално, не е публикуван и няма домейн.
+Публикуван е на https://id.buladmin.eu, но входът е затворен (`OTVOREN` в `cloudflare.config.ts`). Публикуване: `npm run deploy`, с ключовете от `.dev.vars`.
 
 Концепцията, решенията и екраните са в [docs/kontseptsiya.md](docs/kontseptsiya.md).
 Планът и следващите етапи: [План за id.buladmin.eu](https://claude.ai/artifact/GPWnT2LUBZK7xiTP6569to).

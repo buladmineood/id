@@ -198,3 +198,15 @@ test('локално без ключове Microsoft е с измислен чо
   expect((await x.api('aktivirai', { t, ime: 'Мария Петрова' })).status).toBe(200);
   expect((await x.api('profil')).x.svarzani).toEqual(['microsoft']);
 });
+
+test('публикуваната версия праща http към https, а страниците си остават', async () => {
+  const { default: worker } = await import('../src/index.js');
+  const { env } = await import('cloudflare:test');
+  const STRANITSI = { fetch: async (z) => new Response(new URL(z.url).pathname) }; // статичните файлове ги няма в тестовата среда
+  const vzemi = (adres, sreda) => worker.fetch(new Request(adres, { redirect: 'manual' }), { ...env, STRANITSI, ...sreda }, {});
+  for (const pat of ['/vhod/?z=1', '/api/rezhim']) {
+    const r = await vzemi(`http://id.test${pat}`, { OBSHT_DOMEYN: 'buladmin.eu' });
+    expect([r.status, r.headers.get('Location')]).toEqual([301, `https://id.test${pat}`]);
+  }
+  expect(await (await vzemi('https://id.test/vhod/', { OBSHT_DOMEYN: 'buladmin.eu' })).text()).toBe('/vhod/');
+});
