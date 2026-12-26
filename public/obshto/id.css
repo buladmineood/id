@@ -51,7 +51,7 @@ input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; flex: none; 
 .red:first-of-type { border-top: 0; }
 .red p { margin: 0; }
 .red button { flex: none; }
-.qr { display: block; width: 200px; height: 200px; background: #fff; }
+.qr { display: block; width: min(280px, 100%); height: auto; aspect-ratio: 1; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .kodove { columns: 2; font: 600 18px/1.9 ui-monospace, Consolas, monospace; list-style: none; padding: 0; margin: 0 0 12px; }
 .tayna { font: 600 15px/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .proba { background: var(--tint); border-bottom: 1px solid var(--line); text-align: center; font-size: 14px; padding: 6px 16px; margin: 0; }

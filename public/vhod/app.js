@@ -83,7 +83,7 @@ for (const [d, ima] of Object.entries(rezhim.vlizane)) {
   $(`#d-${d}`).href = nachalo(d);
   if (ima) $('#dostavchitsi').hidden = false;
 }
-const GRESHKI = { usluga: 'Услугата не е позната на БУЛАДМИН. Влизането е спряно.', dostavchik: 'Входът не завърши. Опитайте пак или влезте с имейл.', mnogo: 'Поискахте твърде много връзки. Опитайте след час.' };
+const GRESHKI = { spryan: 'Профилът е спрян. Пишете на call@buladmin.eu.', usluga: 'Услугата не е позната на БУЛАДМИН. Влизането е спряно.', dostavchik: 'Входът не завърши. Опитайте пак или влезте с имейл.', mnogo: 'Поискахте твърде много връзки. Опитайте след час.' };
 const kazhi = (g) => { $('#obshta').textContent = g; };
 if (rezhim.zatvoren) { const [, z1, z2] = /^(.*?)\.\s*(.*)$/s.exec(rezhim.greshka) ?? [, rezhim.greshka, '']; ekran('zatvoren', z1, z2); }
 else if (rezhim.greshka) { vhod(); kazhi(rezhim.greshka); }
