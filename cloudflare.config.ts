@@ -1,7 +1,7 @@
 import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 // PRIMER показва връзките от писмата на екрана и важи само локално.
-// Празно OTVOREN затваря публикуваната версия, докато няма писма, условия и политика за лични данни.
+// Празно OTVOREN затваря публикуваната версия за хората.
 export default defineConfig(({ mode }) => ({
   accountId: "936eef401ba0c57af7ed70b06505bf6e", // профилът в Cloudflare, в който е buladmin.eu
   worker: {
@@ -14,13 +14,16 @@ export default defineConfig(({ mode }) => ({
     env: {
       STRANITSI: bindings.assets(),
       PRIMER: bindings.text(mode === "production" ? "" : "1"),
-      OTVOREN: bindings.text(""),
+      OTVOREN: bindings.text("1"),
       OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
+      CLOUD_ADRES: bindings.text(mode === "production" ? "https://cloud.buladmin.eu" : "http://localhost:8789"),
+      USLUGA_CLOUD_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       // Кой влиза в /admin/: служебни имейли, със запетая. Локално е измисленият човек от Microsoft.
       ADMINI: mode === "production" ? bindings.secret() : bindings.text("maria@firma.example.com"),
       PODATEL: bindings.text("no-reply@buladmin.eu"),
+      DLZD: bindings.text("dpo@buladmin.eu"), // тук отиват исканията за лични данни
       // Входът с Google и Microsoft. Локално е с измислени хора, освен при npm run dev:istinski.
       ...((mode === "production" || process.env.ISTINSKI_VHOD) && {
         GOOGLE_KLIENT: bindings.secret(), GOOGLE_TAYNA: bindings.secret(),

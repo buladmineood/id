@@ -90,7 +90,7 @@ test('с код от телефона нито паролата, нито връ
 
 test('непозната услуга или адрес за връщане никога не получават човека', async () => {
   const x = brauzar();
-  for (const o of [{ client_id: 'cloud' }, { client_id: '__proto__' }, { redirect_uri: 'https://zlo.test/' }, { redirect_uri: `${OBRATNO}/` }]) expect(kam(await x.zayavka(await adres(o))).href).toBe(`${ID}/vhod/?greshka=usluga`);
+  for (const o of [{ client_id: 'cloud' }, { client_id: 'bulvhod' }, { client_id: '__proto__' }, { redirect_uri: 'https://zlo.test/' }, { redirect_uri: `${OBRATNO}/` }]) expect(kam(await x.zayavka(await adres(o))).href).toBe(`${ID}/vhod/?greshka=usluga`);
   for (const [o, g] of [[{ response_type: 'token' }, 'unsupported_response_type'], [{ scope: 'email' }, 'invalid_scope'], [{ code_challenge_method: 'plain' }, 'invalid_request'], [{ nonce: '' }, 'invalid_request']]) {
     const k = kam(await x.zayavka(await adres(o)));
     expect(k.origin + k.pathname).toBe(OBRATNO);
@@ -188,6 +188,53 @@ test('Google: доказан имейл влиза в същия профил, �
   expect((await vlez(brauzar(), { sub: '3', email: 'x@example.com', email_verified: true, nonce: 'чужд' })).headers.get('Location')).toContain('greshka=dostavchik');
 });
 
+test('Cloud влиза със своята тайна, а кодът на едната услуга не важи за другата', async () => {
+  const x = brauzar(), CLOUD = 'https://cloud.test/api/auth/buladmin/callback';
+  await x.nov('cloud@example.com');
+  const kodat = async () => kam(await x.zayavka(await adres({ client_id: 'cloud', redirect_uri: CLOUD }))).searchParams.get('code');
+  const smeni = async (oshte) => x.zayavka('/oauth/token', zaRazmyana(await kodat(), { redirect_uri: CLOUD, ...oshte }));
+  expect((await smeni({})).status).toBe(400); // порталът с код за Cloud
+  expect((await smeni({ client_id: 'cloud' })).status).toBe(401); // Cloud с тайната на портала
+  const r = await smeni({ client_id: 'cloud', client_secret: 'cloud-tayna' });
+  expect(chast((await r.json()).id_token, 1)).toMatchObject({ aud: 'cloud', email: 'cloud@example.com', email_verified: true });
+  expect((await x.api('profil')).x.uslugi.find((u) => u.id === 'cloud')).toMatchObject({ vklyuchena: true, posledno: expect.any(Number) });
+});
+
+test('Google се свързва от профила само за същия влязъл човек и се премахва', async () => {
+  const vlez = async (x, kato, sub) => {
+    const { x: n } = await x.api('svarzhi', { dostavchik: 'google' }), q = new URL(n.kam).searchParams;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ id_token: `x.${b64url(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'google-klient', exp: Date.now() / 1000 + 60, nonce: q.get('nonce'), sub, email: 'drug@example.com', email_verified: false }))}.x` }));
+    if (kato) await kato();
+    const r = await x.zayavka(`/api/oauth/google/obratno?${new URLSearchParams({ state: q.get('state'), code: 'k' })}`);
+    vi.restoreAllMocks();
+    return kam({ headers: new Headers({ Location: ID + r.headers.get('Location') }) }).searchParams.get('svarzan');
+  };
+  const a = brauzar(), b = brauzar();
+  await a.nov('parvi@example.com'); await b.nov('vtori@example.com');
+  expect(await vlez(a, null, 's1')).toBe('da');
+  expect((await a.api('profil')).x.svarzani).toEqual(['google']);
+  expect(await vlez(b, null, 's1')).toBe('zaet');
+  expect(await vlez(b, () => b.api('izlez', {}), 's2')).toBe('ne'); // излязъл междувременно
+  await b.nov('treti@example.com');
+  const { x: n } = await b.api('svarzhi', { dostavchik: 'google' });
+  expect(n.kam).toContain('accounts.google.com');
+  expect((await b.api('profil')).x.svarzani).toEqual([]);
+  expect((await a.api('razvarzhi', { dostavchik: 'google' })).status).toBe(200);
+  expect((await a.api('profil')).x.svarzani).toEqual([]);
+  expect((await a.api('svarzhi', { dostavchik: '__proto__' })).status).toBe(422);
+  expect((await brauzar().api('svarzhi', { dostavchik: 'google' })).status).toBe(401);
+});
+
+test('искане за лични данни се записва и има дневна граница', async () => {
+  const x = brauzar();
+  await x.nov('iskane@example.com');
+  expect((await x.api('iskane', { vid: 'chuzhdo' })).status).toBe(422);
+  expect((await x.api('iskane', { vid: 'popravka' })).status).toBe(422);
+  for (let i = 0; i < 5; i++) expect((await x.api('iskane', { vid: 'kopie' })).status).toBe(200);
+  expect((await x.api('iskane', { vid: 'kopie' })).status).toBe(429);
+  expect((await x.api('profil')).x.iskaniya).toHaveLength(5);
+});
+
 test('локално без ключове Microsoft е с измислен човек, а имейлът му пак се доказва с връзка', async () => {
   const x = brauzar(), nachalo = (await x.zayavka('/api/oauth/microsoft/nachalo')).headers.get('Location');
   const r = new URL((await x.zayavka(nachalo)).headers.get('Location'), ID);
@@ -208,5 +255,8 @@ test('публикуваната версия праща http към https, а �
     const r = await vzemi(`http://id.test${pat}`, { OBSHT_DOMEYN: 'buladmin.eu' });
     expect([r.status, r.headers.get('Location')]).toEqual([301, `https://id.test${pat}`]);
   }
+  // Проверката на домейна от Microsoft минава и при затворен вход.
+  const ms = await vzemi('https://id.test/.well-known/microsoft-identity-association.json', { PRIMER: '', OTVOREN: '', MS_KLIENT: 'nomer' });
+  expect([ms.status, ms.headers.get('Content-Type'), await ms.json()]).toEqual([200, 'application/json', { associatedApplications: [{ applicationId: 'nomer' }] }]);
   expect(await (await vzemi('https://id.test/vhod/', { OBSHT_DOMEYN: 'buladmin.eu' })).text()).toBe('/vhod/');
 });

@@ -35,6 +35,14 @@ test('връзката отива само до човека, от кутият�
   expect(star.message.subject).not.toBe(nov.message.subject);
 });
 
+test('искането за лични данни отива до длъжностното лице и не вмъква чужд код', async () => {
+  const prateni = poshta();
+  expect(await pisma.iskane({ ...sreda, DLZD: 'dpo@buladmin.eu' }, { vid: 'Поправка', opisanie: '<img src=x>\nред', ime: '<b>', imeyl: 'a@example.com', profil: 'p1' })).toBe(true);
+  expect(prateni[0].message.toRecipients).toEqual([{ emailAddress: { address: 'dpo@buladmin.eu' } }]);
+  expect(prateni[0].message.body.content).not.toContain('<img');
+  expect(prateni[0].message.body.content).toContain('&#60;img src=x&#62;<br>ред');
+});
+
 test('отказът не гърми и не оставя имейла в дневника', async () => {
   poshta(403);
   const g = vi.spyOn(console, 'error').mockImplementation(() => {});

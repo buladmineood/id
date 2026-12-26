@@ -2,11 +2,14 @@
 // Адресът за връщане се сравнява буква по буква: непознат адрес никога не получава код.
 export const USLUGI = {
   portal: {
-    ime: 'Портал', vIzrechenie: 'портала', opisanie: 'Заявки за услуги, документи и съобщения', adres: 'https://portal.buladmin.eu/',
+    ime: 'Портал', vIzrechenie: 'портала', opisanie: 'Заявки за услуги и документи', adres: 'https://portal.buladmin.eu/',
     osnova: (env) => env.PORTAL_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_PORTAL_TAYNA,
   },
-  cloud: { ime: 'Cloud', opisanie: 'Клиенти, оферти и фактури за фирми', adres: 'https://cloud.buladmin.eu/' },
-  bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на етажната собственост', adres: 'https://www.bulvhod.eu/', otdelen: true },
+  cloud: {
+    ime: 'Cloud', opisanie: 'Клиенти, оферти и фактури за фирми', adres: 'https://cloud.buladmin.eu/',
+    osnova: (env) => env.CLOUD_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_CLOUD_TAYNA,
+  },
+  bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на входа', adres: 'https://www.bulvhod.eu/', otdelen: true },
 };
 
 /** Името след „в“ и „към“: „Вход в портала“. */

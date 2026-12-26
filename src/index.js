@@ -11,6 +11,7 @@ import * as pisma from './pisma.js';
 export { Profili, Parolnik };
 
 const MAKS_TYALO = 16 * 1024, DEN = 86_400_000, SKORO_MS = 15 * 60_000;
+const ISKANIYA = { kopie: 'Копие на данните', popravka: 'Поправка', iztrivane: 'Изтриване', drugo: 'Друго право' };
 const otgovor = (x, status = 200) => Response.json(x, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const otkaz = (status, greshka) => otgovor({ greshka }, status);
 const kato = (r) => (r.greshka ? otkaz(r.status, r.greshka) : otgovor(r));
@@ -48,6 +49,8 @@ export default {
     // Публикуваната версия работи само по https: паролата не бива да мине открито по мрежата.
     if (env.OBSHT_DOMEYN && url.protocol === 'http:') { url.protocol = 'https:'; return new Response(null, { status: 301, headers: { Location: url.href } }); }
     if (!/^\/(api|oauth|\.well-known)\//.test(put)) return env.STRANITSI.fetch(req);
+    // Microsoft проверява тук, че домейнът е на приложението за вход. Важи и докато входът е затворен.
+    if (!pishe && put === '/.well-known/microsoft-identity-association.json' && env.MS_KLIENT) return Response.json({ associatedApplications: [{ applicationId: env.MS_KLIENT }] });
     const profili = obekt(ctx.exports, 'Profili', 'profili');
     /** Връзката отива по пощата, след като отговорът е тръгнал: по времето не личи има ли профил. */
     const pratiVrazka = (imeyl, t, z) => ctx.waitUntil(profili.vizhVrazka(t).then((v) => v && pisma.vrazka(env, url.origin, imeyl, { t, z, nov: v.nov, do: v.do })));
@@ -74,20 +77,32 @@ export default {
     const vlyazal = (s, zapomni) => sBiskvitki(otgovor({ ok: true, ...(s.chakaKod && { kod: true }) }), ...sledVhod(s, zapomni));
 
     // ---- Google и Microsoft
+    /** Къде да отиде човекът: { kam, state } или null. */
+    const kamDostavchik = async (dostavchik, oshte) => {
+      const pomni = (d) => profili.zapomni('oauth', { ...d, ...oshte }, 10 * 60_000);
+      if (!oauth.primeren(env, dostavchik)) return oauth.nachalo(env, url, dostavchik, pomni);
+      const state = await pomni({ primer: true });
+      return { kam: `/api/oauth/${dostavchik}/obratno?state=${state}`, state };
+    };
     const vanshen = /^\/api\/oauth\/(\w+)\/(nachalo|obratno)$/.exec(put);
     if (vanshen && !pishe) {
       const [, dostavchik, stapka] = vanshen;
       const kam = (pat, ...b) => sBiskvitki(new Response(null, { status: 302, headers: { Location: pat, 'Cache-Control': 'no-store' } }), ...b);
       if (stapka === 'nachalo') {
         const z = /^[0-9a-f]{64}$/.exec(url.searchParams.get('z') ?? '')?.[0] ?? null;
-        const pomni = (d) => profili.zapomni('oauth', { ...d, z, zapomni: url.searchParams.has('zapomni') }, 10 * 60_000), primer = oauth.primeren(env, dostavchik);
-        if (primer) { const state = await pomni({ primer }); return kam(`/api/oauth/${dostavchik}/obratno?state=${state}`, biskvitka('oauth', state, 10 * 60_000)); }
-        const r = await oauth.nachalo(env, url, dostavchik, pomni);
+        const r = await kamDostavchik(dostavchik, { z, zapomni: url.searchParams.has('zapomni') });
         return r ? kam(r.kam, biskvitka('oauth', r.state, 10 * 60_000)) : kam(`/vhod/?greshka=dostavchik&ot=${dostavchik}`);
       }
       const krai = biskvitka('oauth', '', 0), state = url.searchParams.get('state') ?? '';
       const pomni = state && state === otBiskvitka(req, 'oauth') ? await profili.vzemi('oauth', state) : null;
       const c = pomni && (pomni.primer ? oauth.primeren(env, dostavchik) : await oauth.kray(env, url, dostavchik, pomni)), z = pomni?.z ? `z=${pomni.z}` : '';
+      if (pomni?.profil) {
+        // Свързване от „Защита“: само за същия човек, който го е започнал и още е влязъл.
+        const az = c && (await koy()), chiy = c && (await profili.svarzaniyat(c.klyuch));
+        const moga = az && !az.chakaKod && az.profil === pomni.profil && (!chiy || chiy === az.profil);
+        if (moga && !chiy) await profili.svarzhi(c.klyuch, az.profil);
+        return kam(`/profil/?svarzan=${moga ? 'da' : chiy && chiy !== pomni.profil ? 'zaet' : 'ne'}#zashtita`, krai);
+      }
       if (!c) return kam(`/vhod/?greshka=dostavchik&ot=${dostavchik}&${z}`, krai);
       const svarzan = await profili.svarzaniyat(c.klyuch);
       if (svarzan) {
@@ -186,6 +201,25 @@ export default {
         }
         await profili.smeniParola(profil, await parolnik().otpechatak(nova), token);
         ctx.waitUntil(pisma.novaParola(env, url.origin, az.imeyl));
+        return otgovor({ ok: true });
+      }
+      case 'POST svarzhi': {
+        const d = String(t.dostavchik ?? ''), r = oauth.vklyucheni(env)[d] === true && (await kamDostavchik(d, { profil }));
+        return r ? sBiskvitki(otgovor({ kam: r.kam }), biskvitka('oauth', r.state, 10 * 60_000)) : otkaz(422, 'Този вход не е включен.');
+      }
+      case 'POST razvarzhi': {
+        if (!Object.hasOwn(oauth.vklyucheni(env), String(t.dostavchik ?? ''))) return otkaz(422, 'Няма такъв вход.');
+        await profili.razvarzhi(profil, t.dostavchik);
+        return otgovor({ ok: true });
+      }
+      case 'POST iskane': {
+        const vid = Object.hasOwn(ISKANIYA, String(t.vid ?? '')) ? t.vid : null, opisanie = String(t.opisanie ?? '').trim().slice(0, 2000);
+        if (!vid) return otkaz(422, 'Изберете какво искате.');
+        if ((vid === 'popravka' || vid === 'drugo') && !opisanie) return otkaz(422, 'Опишете какво искате.');
+        if (!(await profili.dopuska(`iskane|${profil}`, 5, DEN))) return otkaz(429, 'Подадохте няколко искания днес. За още пишете на dpo@buladmin.eu.');
+        // Записва се само стигнало искане: срокът за отговор тече от него.
+        if (!(await pisma.iskane(env, { vid: ISKANIYA[vid], opisanie, ime: az.ime, imeyl: az.imeyl, profil }))) return otkaz(502, 'Искането не е изпратено. Опитайте пак или пишете на dpo@buladmin.eu.');
+        await profili.iskane(profil, vid);
         return otgovor({ ok: true });
       }
       case 'POST izlezot': await profili.krayNaSesiya(profil, t.id ? String(t.id) : null, az.sesiya); return otgovor({ ok: true });

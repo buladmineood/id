@@ -1,40 +1,46 @@
 # id.buladmin.eu
 
-Общият вход и профилът на БУЛАДМИН: един профил за портала, а после и за Cloud.
+Общият вход и профилът на БУЛАДМИН: един профил за портала и Cloud.
 БулВход остава с отделен вход: той пази данните си, а id ще ги показва.
-Публикуван е на https://id.buladmin.eu, но входът е затворен (`OTVOREN` в `cloudflare.config.ts`). Публикуване: `npm run deploy`, с ключовете от `.dev.vars`.
+Публикуван е на https://id.buladmin.eu. Входът се затваря с празно `OTVOREN` в `cloudflare.config.ts`. Публикуване: `npm run deploy`, с ключовете от `.dev.vars`.
 
 Концепцията, решенията и екраните са в [docs/kontseptsiya.md](docs/kontseptsiya.md).
 Планът и следващите етапи: [План за id.buladmin.eu](https://claude.ai/artifact/GPWnT2LUBZK7xiTP6569to).
 
 ## Проба
 
-Нужни са Node 22.19 или по-нова и копие на `buladmineood/portal`.
+Нужен е Node 22.19 или по-нова. Трите сървъра се пускат в отделни прозорци:
 
 ```
 npm install
-npm run dev                          # id на http://localhost:8790
-npm run proba:portal -- ../portal    # порталът на http://localhost:8788, в друг прозорец
+npm run dev    # id на http://localhost:8790
+
+# в portal/worker, на http://localhost:8788
+BULADMIN_ID_ORIGIN=http://localhost:8790 BULADMIN_ID_SECRET=samo-za-lokalna-proba node dev/server.mjs
+
+# в Cloud/worker, на http://localhost:8789
+PORT=8789 BULADMIN_ID_ORIGIN=http://localhost:8790 BULADMIN_ID_SECRET=samo-za-lokalna-proba node dev/server.mjs
 ```
 
-Отворете http://localhost:8788 и изберете „Продължете с профила си в БУЛАДМИН“.
 Без ключове Google и Microsoft влизат с измислен човек, за да се видят екраните им.
 Писма не се изпращат: локално връзката от писмото се отваря сама на екрана.
 Съществуващ клиент с Google се пробва от http://localhost:8788/dev/login?as=client, „Моите данни“, „Свързани акаунти“.
 
-Тестове: `npm test` за id и `npm run proba:portal -- ../portal --test` за портала с промените.
+Тестове: `npm test` в id, `portal/worker` и `Cloud/worker`.
 
 ## Как работи
 
 - id е доставчик по OpenID Connect: код с PKCE (S256), тайна на услугата и потвърждение, подписано с RS256.
 - Услугите познават човека по номера на профила, а не по имейла. Имейлът може да се смени.
-- Влезлият в id влиза сам и в портала. Бисквитката `buladmin_vlyazal` само казва на поддомейните, че някой е влязъл; порталът тогава пита id тихо (`prompt=none`).
+- Влезлият в id влиза сам в портала и Cloud. Бисквитката `buladmin_vlyazal` само казва на поддомейните, че някой е влязъл; порталът тогава пита id тихо (`prompt=none`).
 - Който излезе от портала, не влиза пак сам, докато не влезе веднъж по свое желание.
 - Непознат за портала профил не отваря сам нов клиент: екранът обяснява как да се свърже старият.
 - Потвърждение се иска само при свързване на стар профил в портала (`prompt=consent`).
 - Ролите и данните остават в услугите. Всяка пази собствена сесия.
 - Съществуващ клиент на портала не се слива по имейл: влиза веднъж както досега и свързва общия вход от „Моите данни“.
+- В Cloud съществуващ профил се свързва по потвърдения имейл. Администратор на БУЛАДМИН свързва общия вход сам, от „Моят профил“.
 - Операторите на портала не влизат през общия вход.
+- Порталът и Cloud сменят кода за вход по вътрешна връзка (`BULADMIN_ID` в техния `wrangler.toml`): през обикновен адрес Worker не стига до друг Worker в същия домейн.
 
 | Файл | Какво прави |
 | --- | --- |
@@ -46,7 +52,6 @@ npm run proba:portal -- ../portal    # порталът на http://localhost:87
 | `src/pisma.js` | Писмата, през Exchange |
 | `sharepoint/` | Списъците и настройката на Microsoft 365 |
 | `docs/` | Концепцията, екраните и източниците им |
-| `portal/portal.patch` | Промените в портала. Не са качени там |
 
 ## Базата в SharePoint
 
@@ -113,7 +118,7 @@ http://localhost:8790/api/oauth/google/obratno
 - `ADMINI`: имейлите на хората с достъп до `/admin/`, като тайна в Cloudflare.
 - `OTVOREN` в `cloudflare.config.ts`. Докато е празно, публикуваната версия отговаря „Входът още не е отворен“.
 - Google и Microsoft: петте ключа `GOOGLE_*` и `MS_*` от `.dev.vars` като тайни в Cloudflare.
-- Тайната `USLUGA_PORTAL_TAYNA` в id и `BULADMIN_ID_SECRET` в портала, с една и съща стойност.
-- Колоните `buladminId` в таблиците „Клиенти“ и „Акаунти“ и изборът `buladmin` в „Вход чрез“.
-- Условия и политика за лични данни за общия профил, изтриване и сваляне на профила.
+- Тайните `USLUGA_PORTAL_TAYNA` и `USLUGA_CLOUD_TAYNA` в id са същите като `BULADMIN_ID_SECRET` в портала и в Cloud.
+- Колоните `buladminId`: в портала с `worker/scripts/add-columns.ps1`, в Cloud с `npm run provision`.
+- Преглед на `/lichni-danni/` от длъжностното лице по защита на данните и юрист. Условия за ползване още няма.
 - Смяна на ключа за подпис и общ изход от всички услуги.
