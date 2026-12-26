@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { b64url, hash, slucheen } from './obshti.js';
 import * as vtori from './vtori.js';
+import { Baza, podgotvi } from './baza.js';
 
 const MIN = 60_000, CHAS = 60 * MIN, DEN = 24 * CHAS;
 export const SESIYA_MS = 12 * CHAS, ZAPOMNENA_MS = 30 * DEN; // обикновено и със „Запомнете това устройство“
@@ -11,9 +12,11 @@ const OTBELYAZVA_MS = 5 * MIN; // колко рядко се записва по
 const VRAZKA_MS = { nov: DEN, vlizane: CHAS };
 const VRAZKI_NA_CHAS = 5, VRAZKI_OT_MREZHA = 30, OPITI_PAROLA = 10, OPITI_OT_MREZHA = 60;
 const ZHURNAL_MS = 365 * DEN;
+const PRATI_SLED = 1_000, NAY_RYADKO = 15 * MIN; // кога редовете тръгват към SharePoint и най-дългата пауза след грешка
 const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 
 export class Profili extends DurableObject {
+  #neuspeshni = 0; #pauzaDo = 0;
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -32,11 +35,37 @@ export class Profili extends DurableObject {
       CREATE INDEX IF NOT EXISTS zhurnal_profil ON zhurnal (profil, n);
       CREATE TABLE IF NOT EXISTS nastroyki (ime TEXT PRIMARY KEY, stoynost TEXT NOT NULL);
     `);
+    podgotvi(this.sql);
+    this.baza = env.BAZA ? new Baza(ctx.storage, env) : null; // локално и в тестовете няма SharePoint
+  }
+  // ---- базата в SharePoint
+  /** true, когато профилите са налице. Преди това id не бива да пуска никого. */
+  async gotova() {
+    if (!this.baza) return true;
+    try { await this.baza.gotova(); } catch (g) { console.error('Базата в SharePoint не се отваря:', g?.message); return false; }
+    if (this.baza.chakat()) await this.#nasrochi();
+    return true;
+  }
+  /** Будилникът е един: остава по-ранният час, но не и преди края на паузата след грешка. */
+  async #nasrochi() {
+    if (!this.baza) return;
+    const koga = Math.max(Date.now() + PRATI_SLED, this.#pauzaDo), ima = await this.ctx.storage.getAlarm();
+    if (ima === null || ima > koga) await this.ctx.storage.setAlarm(koga);
+  }
+  async alarm() {
+    if (!this.baza) return;
+    try { await this.baza.gotova(); await this.baza.prati(); this.#neuspeshni = 0; this.#pauzaDo = 0; } catch (g) {
+      // Записите са приети и стоят в опашката. Прехвърлят се, когато SharePoint отговори.
+      console.error(`SharePoint: чакат ${this.baza.chakat()} реда.`, g?.message);
+      this.#pauzaDo = Date.now() + Math.min(NAY_RYADKO, 30_000 * 2 ** this.#neuspeshni++);
+      await this.ctx.storage.setAlarm(this.#pauzaDo);
+    }
   }
   #edin(q, ...a) { return this.sql.exec(q, ...a).toArray()[0] ?? null; }
   #zapishi(profil, kakvo, podrobno = '') {
     this.sql.exec('INSERT INTO zhurnal (profil, koga, kakvo, podrobno) VALUES (?, ?, ?, ?)', profil, Date.now(), kakvo, podrobno);
     this.sql.exec('DELETE FROM zhurnal WHERE koga < ?', Date.now() - ZHURNAL_MS);
+    this.ctx.waitUntil(this.#nasrochi());
   }
 
   // ---- ограничения
@@ -157,7 +186,7 @@ export class Profili extends DurableObject {
       zhurnal: this.sql.exec('SELECT koga, kakvo, podrobno FROM zhurnal WHERE profil = ? ORDER BY n DESC LIMIT 30', id).toArray(),
     };
   }
-  smeniIme(profil, ime) { this.sql.exec('UPDATE profili SET ime = ? WHERE id = ?', ime, profil); }
+  async smeniIme(profil, ime) { this.sql.exec('UPDATE profili SET ime = ? WHERE id = ?', ime, profil); await this.#nasrochi(); }
 
   // ---- код от телефона
   imaVtori(profil) { return Boolean(this.#edin('SELECT 1 AS x FROM vtori WHERE profil = ? AND ot IS NOT NULL', profil)); }
