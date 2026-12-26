@@ -187,3 +187,14 @@ test('Google: доказан имейл влиза в същия профил, �
   expect((await z.api('profil')).status).toBe(401);
   expect((await vlez(brauzar(), { sub: '3', email: 'x@example.com', email_verified: true, nonce: 'чужд' })).headers.get('Location')).toContain('greshka=dostavchik');
 });
+
+test('локално без ключове Microsoft е с измислен човек, а имейлът му пак се доказва с връзка', async () => {
+  const x = brauzar(), nachalo = (await x.zayavka('/api/oauth/microsoft/nachalo')).headers.get('Location');
+  const r = new URL((await x.zayavka(nachalo)).headers.get('Location'), ID);
+  expect(r.searchParams.get('prateno')).toBe('1');
+  expect((await x.api('profil')).status).toBe(401);
+  const t = r.hash.slice(3);
+  expect((await x.api('vizhvrazka', { t })).x).toMatchObject({ nachin: 'microsoft', nov: true });
+  expect((await x.api('aktivirai', { t, ime: 'Мария Петрова' })).status).toBe(200);
+  expect((await x.api('profil')).x.svarzani).toEqual(['microsoft']);
+});

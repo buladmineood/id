@@ -32,7 +32,17 @@ input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; flex: none; 
 .vtori:hover { background: var(--tint); }
 .link { font: inherit; min-height: 32px; padding: 4px 0; color: var(--navy); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dve { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
-.dostavchitsi { display: grid; gap: 10px; margin-bottom: 20px; }
+/* Цветовете на бутоните са по правилата на Google и Microsoft; двата са еднакво големи. */
+.dostavchitsi { display: grid; gap: 12px; margin-bottom: 20px; }
+.dostavchik { display: grid; grid-template-columns: 20px 1fr 20px; align-items: center; min-height: 48px; padding: 0 14px; background: #fff; border-radius: 8px; font-weight: 600; text-align: center; text-decoration: none; }
+.dostavchik.google { color: #1F1F1F; border: 1px solid #747775; }
+.dostavchik.microsoft { color: #5E5E5E; border: 1px solid #8C8C8C; }
+.dostavchik:hover { background: #F7F7F7; }
+.ili { display: flex; align-items: center; gap: 14px; margin: 8px 0 0; color: var(--ink-2); font-size: 15px; }
+.ili::before, .ili::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.akaunt { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 18px; background: var(--tint); border-radius: 8px; overflow-wrap: anywhere; }
+.akaunt p { margin: 0; }
+.akaunt svg { display: block; width: 24px; height: 24px; }
 .uslugi { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin: 0 0 20px; }
 .uslugi .karta { margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .uslugi .karta .buton { margin-top: auto; }

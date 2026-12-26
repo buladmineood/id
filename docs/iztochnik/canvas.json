@@ -14,6 +14,10 @@
    "name": "Профил на клиента"
   },
   {
+   "id": "vhod",
+   "name": "Вход с Google и Microsoft"
+  },
+  {
    "id": "admin",
    "name": "Администрация"
   }
@@ -33,7 +37,7 @@
    "x": 0,
    "y": 1929,
    "w": 390,
-   "h": 924,
+   "h": 1009,
    "title": "Вход, телефон",
    "is_interactive": true,
    "expand": "fill",
@@ -138,6 +142,86 @@
    "is_interactive": true,
    "expand": "fill",
    "page": "klient"
+  },
+  "VhodNov.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Първо влизане с Google",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodNovTelefon.dc.html": {
+   "x": 0,
+   "y": 1280,
+   "w": 390,
+   "h": 819,
+   "title": "Първо влизане с Google, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodSvarzhi.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Вече има профил",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodSvarzhiTelefon.dc.html": {
+   "x": 470,
+   "y": 1280,
+   "w": 390,
+   "h": 700,
+   "title": "Вече има профил, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodPismo.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Служебен акаунт в Microsoft",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodPismoTelefon.dc.html": {
+   "x": 940,
+   "y": 1280,
+   "w": 390,
+   "h": 754,
+   "title": "Служебен акаунт в Microsoft, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodGreshka.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Входът не завърши",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
+  },
+  "VhodGreshkaTelefon.dc.html": {
+   "x": 1410,
+   "y": 1280,
+   "w": 390,
+   "h": 706,
+   "title": "Входът не завърши, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "vhod"
   },
   "AdmTablo.dc.html": {
    "x": 0,
@@ -247,6 +331,10 @@
   "Danni.dc.html",
   "Fakturi.dc.html",
   "Zashtita.dc.html",
+  "VhodNov.dc.html",
+  "VhodSvarzhi.dc.html",
+  "VhodPismo.dc.html",
+  "VhodGreshka.dc.html",
   "AdmTablo.dc.html",
   "AdmIskaniya.dc.html",
   "AdmIskane.dc.html",
@@ -261,6 +349,10 @@
   "DanniTelefon.dc.html",
   "FakturiTelefon.dc.html",
   "ZashtitaTelefon.dc.html",
+  "VhodNovTelefon.dc.html",
+  "VhodSvarzhiTelefon.dc.html",
+  "VhodPismoTelefon.dc.html",
+  "VhodGreshkaTelefon.dc.html",
   "AdmTabloTelefon.dc.html",
   "AdmIskaneTelefon.dc.html"
  ],
@@ -288,6 +380,22 @@
    "text": "Имената, сумите и датите са измислени. Текст в [скоби] чака истинските данни.",
    "fill": "orange",
    "page": "klient"
+  },
+  "v1": {
+   "x": 0,
+   "y": -260,
+   "text": "На компютър",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "vhod"
+  },
+  "v2": {
+   "x": 0,
+   "y": 1020,
+   "text": "На телефон",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "vhod"
   },
   "a1": {
    "x": 0,

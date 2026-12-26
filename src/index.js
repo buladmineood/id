@@ -71,13 +71,15 @@ export default {
       const kam = (pat, ...b) => sBiskvitki(new Response(null, { status: 302, headers: { Location: pat, 'Cache-Control': 'no-store' } }), ...b);
       if (stapka === 'nachalo') {
         const z = /^[0-9a-f]{64}$/.exec(url.searchParams.get('z') ?? '')?.[0] ?? null;
-        const r = await oauth.nachalo(env, url, dostavchik, (d) => profili.zapomni('oauth', { ...d, z, zapomni: url.searchParams.has('zapomni') }, 10 * 60_000));
-        return r ? kam(r.kam, biskvitka('oauth', r.state, 10 * 60_000)) : kam('/vhod/?greshka=dostavchik');
+        const pomni = (d) => profili.zapomni('oauth', { ...d, z, zapomni: url.searchParams.has('zapomni') }, 10 * 60_000), primer = oauth.primeren(env, dostavchik);
+        if (primer) { const state = await pomni({ primer }); return kam(`/api/oauth/${dostavchik}/obratno?state=${state}`, biskvitka('oauth', state, 10 * 60_000)); }
+        const r = await oauth.nachalo(env, url, dostavchik, pomni);
+        return r ? kam(r.kam, biskvitka('oauth', r.state, 10 * 60_000)) : kam(`/vhod/?greshka=dostavchik&ot=${dostavchik}`);
       }
       const krai = biskvitka('oauth', '', 0), state = url.searchParams.get('state') ?? '';
       const pomni = state && state === otBiskvitka(req, 'oauth') ? await profili.vzemi('oauth', state) : null;
-      const c = pomni && (await oauth.kray(env, url, dostavchik, pomni)), z = pomni?.z ? `z=${pomni.z}` : '';
-      if (!c) return kam(`/vhod/?greshka=dostavchik&${z}`, krai);
+      const c = pomni && (pomni.primer ? oauth.primeren(env, dostavchik) : await oauth.kray(env, url, dostavchik, pomni)), z = pomni?.z ? `z=${pomni.z}` : '';
+      if (!c) return kam(`/vhod/?greshka=dostavchik&ot=${dostavchik}&${z}`, krai);
       const svarzan = await profili.svarzaniyat(c.klyuch);
       if (svarzan) {
         const s = await profili.sesiya(svarzan, dostavchik, otkade(pomni.zapomni));
@@ -89,7 +91,7 @@ export default {
       if (!t) return kam(`/vhod/?greshka=mnogo&${z}`, krai);
       if (c.dokazan) return kam(`/vhod/?${z}#t=${t}`, krai, chaka);
       ctx.waitUntil(prati(env, 'връзка за вход', c.imeyl));
-      return kam(`/vhod/?prateno=1&${z}`, krai, chaka);
+      return kam(`/vhod/?prateno=1&ot=${dostavchik}&${z}${env.PRIMER ? `#t=${t}` : ''}`, krai, chaka);
     }
 
     let t = null;

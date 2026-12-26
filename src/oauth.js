@@ -28,7 +28,10 @@ const DOSTAVCHITSI = {
   },
 };
 const dostavchikat = (d) => (Object.hasOwn(DOSTAVCHITSI, d) ? DOSTAVCHITSI[d] : null);
-export const vklyucheni = (env) => Object.fromEntries(Object.entries(DOSTAVCHITSI).map(([k, d]) => [k, Boolean(d.klient(env))]));
+/** Локално, без ключове: измислен човек вместо Google или Microsoft, за да се виждат екраните. Публикуваната версия няма PRIMER. */
+const PRIMERNI = { google: { imeyl: 'maria.google@example.com', dokazan: true }, microsoft: { imeyl: 'maria@firma.example.com', dokazan: false } };
+export const primeren = (env, d) => (env.PRIMER && dostavchikat(d) && !DOSTAVCHITSI[d].klient(env) ? { klyuch: `${d}|primer`, ime: 'Мария Петрова', ...PRIMERNI[d] } : null);
+export const vklyucheni = (env) => Object.fromEntries(Object.entries(DOSTAVCHITSI).map(([k, d]) => [k, Boolean(env.PRIMER || d.klient(env))]));
 const obratno = (url, d) => `${url.origin}/api/oauth/${d}/obratno`;
 
 /** `zapomni` пази каквото трябва за връщането и връща `state`. */

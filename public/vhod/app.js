@@ -3,6 +3,7 @@ import { cheti, forma, prati } from '../obshto/api.js';
 import { $ } from '../obshto/html.js';
 
 const q = new URLSearchParams(location.search), z = /^[0-9a-f]{64}$/.exec(q.get('z') ?? '')?.[0] ?? null;
+const IMENA = { google: 'Google', microsoft: 'Microsoft' }, ot = IMENA[q.get('ot')];
 let zheton = /^#t=([0-9a-f]{64})$/.exec(location.hash)?.[1] ?? null;
 history.replaceState(null, '', location.pathname + (z ? `?z=${z}` : '')); // връзката не остава в историята на браузъра
 
@@ -38,7 +39,17 @@ async function otvori(t) {
   f.elements.ime.required = v.nov;
   $('#p-ime').hidden = !v.nov;
   $('#p-parola').textContent = v.imaParola ? 'Нова парола' : 'Парола';
-  ekran('aktivirai', v.nov ? 'Създайте профил' : 'Потвърдете входа', `Имейлът ${v.imeyl} е потвърден.`);
+  // Първо влизане с Google или Microsoft: човекът вижда кой акаунт се свързва. Парола не му трябва.
+  const d = IMENA[v.nachin];
+  $('#akaunt').hidden = !d;
+  $('#p-red-parola').hidden = Boolean(d);
+  $('#b-aktivirai').textContent = !d ? 'Продължете' : v.nov ? 'Създайте профила' : 'Свържете и влезте';
+  if (d) {
+    $('#a-znak').replaceChildren($(`#d-${v.nachin} svg`).cloneNode(true));
+    $('#a-ime').textContent = v.ime || d;
+    $('#a-imeyl').textContent = v.imeyl;
+    ekran('aktivirai', v.nov ? 'Нов профил' : 'Вече имате профил', v.nov ? `От ${d} получаваме само името и имейла Ви. После влизате с един бутон.` : `Свържете го с ${d} и после ще влизате и така.${v.imaParola ? ' Паролата Ви остава.' : ''}`);
+  } else ekran('aktivirai', v.nov ? 'Създайте профил' : 'Потвърдете входа', `Имейлът ${v.imeyl} е потвърден.`);
 }
 async function drugProfil() { await prati('izlez').catch(() => {}); vhod(); }
 
@@ -59,12 +70,16 @@ for (const [d, ima] of Object.entries(rezhim.vlizane)) {
   $(`#d-${d}`).href = `/api/oauth/${d}/nachalo${z ? `?z=${z}` : ''}`;
   if (ima) $('#dostavchitsi').hidden = false;
 }
-const GRESHKI = { usluga: 'Услугата не е позната на БУЛАДМИН. Влизането е спряно.', dostavchik: 'Влизането не завърши. Опитайте пак или влезте с имейл.', mnogo: 'Поискахте твърде много връзки. Опитайте след час.' };
+const GRESHKI = { usluga: 'Услугата не е позната на БУЛАДМИН. Влизането е спряно.', dostavchik: `Входът${ot ? ` с ${ot}` : ''} не завърши. Опитайте пак или влезте с имейл.`, mnogo: 'Поискахте твърде много връзки. Опитайте след час.' };
 const kazhi = (g) => { $('#obshta').textContent = g; };
 if (rezhim.greshka) { vhod(); kazhi(rezhim.greshka); }
 else if (q.has('greshka')) { vhod(); kazhi(GRESHKI[q.get('greshka')] ?? GRESHKI.dostavchik); }
+else if (q.has('prateno')) {
+  prateno('');
+  if (ot) $('#obyasnenie').textContent = `${ot} не потвърди, че имейлът е Ваш. Пратихме Ви връзка: отворете я в този браузър. После влизате с един бутон.`;
+  if (zheton) { const t = zheton; $('#s-primerno').hidden = false; $('#s-primerno').addEventListener('click', () => otvori(t).catch((g) => kazhi(g.message))); }
+}
 else if (zheton) await otvori(zheton).catch((g) => { vhod(); kazhi(g.message); });
-else if (q.has('prateno')) prateno('');
 else {
   // Влезлият продължава направо; иначе се показва формата.
   const s = await cheti('profil').then(() => 'da', (g) => (g.kod ? 'kod' : 'ne'));
