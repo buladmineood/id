@@ -17,6 +17,11 @@ export default defineConfig(({ mode }) => ({
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       PODATEL: bindings.text("no-reply@buladmin.eu"),
+      // Входът с Google и Microsoft. Локално е с измислени хора, освен при npm run dev:istinski.
+      ...((mode === "production" || process.env.ISTINSKI_VHOD) && {
+        GOOGLE_KLIENT: bindings.secret(), GOOGLE_TAYNA: bindings.secret(),
+        MS_KLIENT: bindings.secret(), MS_KLYUCH: bindings.secret(), MS_SERTIFIKAT: bindings.secret(), // от sharepoint/vlizane.ps1
+      }),
       // Базата в SharePoint. Локално е изключена, за да не стигат измислени хора до истинските списъци.
       BAZA: bindings.text(mode === "production" ? "1" : ""),
       // Записва ги sharepoint/nastroy.ps1 в .dev.vars.

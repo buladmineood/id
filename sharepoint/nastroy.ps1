@@ -11,58 +11,12 @@ Sites.Selected и право да пише единствено в този са
   ... -SaytUrl https://....sharepoint.com/sites/...                               сайт, който вече сте направили
 #>
 param([int]$Mesetsi = 12, [switch]$Nov, [string]$SaytUrl, [string]$Organizatsiya)
-$ErrorActionPreference = 'Stop'
-$FaylKlyuchove = Join-Path (Split-Path $PSScriptRoot -Parent) '.dev.vars'
+. (Join-Path $PSScriptRoot 'obshto.ps1')
 $IME = 'БУЛАДМИН id, данни'
 $GRAPH_ID = '00000003-0000-0000-c000-000000000000'
 
-function Convert-KamJson($x) {
-  # Само ASCII, за да не зависи кирилицата от кодирането на PowerShell 5.1.
-  $j = ConvertTo-Json -InputObject $x -Depth 20 -Compress
-  [regex]::Replace($j, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
-}
-function Invoke-Graf([string]$Metod, [string]$Pat, $Telo) {
-  $p = @{ Method = $Metod; Uri = "https://graph.microsoft.com/$Pat"; OutputType = 'PSObject' }
-  if ($null -ne $Telo) { $p.Body = Convert-KamJson $Telo; $p.ContentType = 'application/json' }
-  Invoke-MgGraphRequest @p
-}
-function Read-Klyuchove {
-  $k = [ordered]@{}
-  if (Test-Path $FaylKlyuchove) {
-    foreach ($red in [IO.File]::ReadAllLines($FaylKlyuchove)) { if ($red -match '^\s*([A-Z_]+)\s*=\s*"?([^"]*)"?\s*$') { $k[$Matches[1]] = $Matches[2] } }
-  }
-  $k
-}
-function New-Sertifikat([datetime]$Kray) {
-  # Сертификат вместо парола. Личният ключ остава в .dev.vars, в Microsoft отива само явната част.
-  $cng = 'System.Security.Cryptography'
-  $p = New-Object "$cng.CngKeyCreationParameters"; $p.ExportPolicy = 'AllowPlaintextExport'
-  $p.Parameters.Add((New-Object "$cng.CngProperty" 'Length', ([BitConverter]::GetBytes(2048)), 'None'))
-  $rsa = New-Object "$cng.RSACng" ([Security.Cryptography.CngKey]::Create([Security.Cryptography.CngAlgorithm]::Rsa, [NullString]::Value, $p))
-  $iskane = New-Object "$cng.X509Certificates.CertificateRequest" 'CN=buladmin-id', $rsa, ([Security.Cryptography.HashAlgorithmName]::SHA256), ([Security.Cryptography.RSASignaturePadding]::Pkcs1)
-  $sert = $iskane.CreateSelfSigned([DateTimeOffset]::UtcNow.AddMinutes(-5), [DateTimeOffset]$Kray)
-  $sha = [Security.Cryptography.SHA256]::Create()
-  [pscustomobject]@{
-    Lichen = [Convert]::ToBase64String($rsa.Key.Export([Security.Cryptography.CngKeyBlobFormat]::Pkcs8PrivateBlob))
-    Otpechatak = [Convert]::ToBase64String($sha.ComputeHash($sert.RawData)).TrimEnd('=').Replace('+', '-').Replace('/', '_')
-    Yaven = [Convert]::ToBase64String($sert.RawData)
-  }
-}
-function Invoke-Pak([scriptblock]$Rabota) {
-  # Новото приложение се появява в Microsoft след няколко секунди.
-  for ($i = 1; ; $i++) { try { return & $Rabota } catch { if ($i -ge 6) { throw }; Start-Sleep 5 } }
-}
-
-# ---- организацията
-if (-not (Get-Command Connect-MgGraph -ErrorAction SilentlyContinue)) { throw 'Липсва модул. Пуснете: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser' }
-$vhod = @{}; if ($Organizatsiya) { $vhod.TenantId = $Organizatsiya }
-Connect-MgGraph @vhod -Scopes 'Application.ReadWrite.All', 'AppRoleAssignment.ReadWrite.All', 'Organization.Read.All', 'Sites.FullControl.All' -NoWelcome -ContextScope Process
-$org = (Invoke-Graf GET 'v1.0/organization?$select=id,displayName').value[0]
-$akaunt = (Get-MgContext).Account
-Write-Host "Организация: $($org.displayName)"
-Write-Host "Влезли сте като: $akaunt"
-if ($Organizatsiya) { if ($org.id -ne $Organizatsiya) { throw 'Това не е посочената организация. Нищо не е променено.' } }
-elseif ((Read-Host 'Това ли е организацията на БУЛАДМИН? Напишете да') -ne 'да') { throw 'Спряно. Нищо не е променено.' }
+$org = Connect-Organizatsiya @('Application.ReadWrite.All', 'AppRoleAssignment.ReadWrite.All', 'Organization.Read.All', 'Sites.FullControl.All') $Organizatsiya
+$akaunt = $org.Akaunt
 $k = Read-Klyuchove
 if ($k.SP_TENANT -and $k.SP_TENANT -ne $org.id) { throw 'В .dev.vars е записана друга организация. Нищо не е променено.' }
 
@@ -80,13 +34,10 @@ if (-not $sp) { $sp = Invoke-Pak { Invoke-Graf POST 'v1.0/servicePrincipals' @{ 
 if (-not ((Invoke-Graf GET "v1.0/servicePrincipals/$($sp.id)/appRoleAssignments").value | Where-Object { $_.appRoleId -eq $pravo.id })) {
   $null = Invoke-Pak { Invoke-Graf POST "v1.0/servicePrincipals/$($sp.id)/appRoleAssignments" @{ principalId = $sp.id; resourceId = $graph.id; appRoleId = $pravo.id } }
 }
-$sertifikati = @((Invoke-Graf GET "v1.0/applications/$($app.id)?`$select=keyCredentials").keyCredentials | Where-Object { $_ -and [datetime]$_.endDateTime -gt (Get-Date) })
-$sert = $null
-if ($Nov -or -not $k.SP_KLYUCH -or $k.SP_KLIENT -ne $app.appId -or -not ($sertifikati | Where-Object { [datetime]$_.endDateTime -gt (Get-Date).AddDays(60) })) {
-  # Старият сертификат остава, докато изтече, за да не спре публикуваната версия при подновяване.
+if ($Nov -or -not $k.SP_KLYUCH -or $k.SP_KLIENT -ne $app.appId -or -not (Test-Sertifikat $app.id)) {
   $kray = (Get-Date).ToUniversalTime().AddMonths($Mesetsi)
   $sert = New-Sertifikat $kray
-  $null = Invoke-Graf PATCH "v1.0/applications/$($app.id)" @{ keyCredentials = @($sertifikati) + @(@{ type = 'AsymmetricX509Cert'; usage = 'Verify'; displayName = 'Cloudflare'; key = $sert.Yaven }) }
+  Invoke-Pak { Add-Sertifikat $app.id $sert }
   $k['SP_KLYUCH'] = $sert.Lichen; $k['SP_SERTIFIKAT'] = $sert.Otpechatak
   Write-Host "Нов сертификат до $($kray.ToString('dd.MM.yyyy'))."
 }
@@ -132,6 +83,6 @@ if (-not ((Invoke-Graf GET "v1.0/sites/$($sayt.id)/permissions").value | Where-O
 
 $k['SP_TENANT'] = $org.id; $k['SP_KLIENT'] = $app.appId; $k['SP_SAYT'] = $sayt.id
 $k['SP_OBEKT'] = $sp.id # ползва го само poshta.ps1
-[IO.File]::WriteAllLines($FaylKlyuchove, [string[]]($k.Keys | ForEach-Object { "$_=""$($k[$_])""" }))
+Save-Klyuchove $k
 Write-Host "Готово: $($sayt.webUrl)"
 Write-Host 'Ключовете са в .dev.vars. Проверете кой има достъп до сайта: списъците съдържат имена и имейли.'

@@ -86,12 +86,24 @@ Install-Module ExchangeOnlineManagement -Scope CurrentUser
 powershell -ExecutionPolicy Bypass -File sharepoint\poshta.ps1
 ```
 
+## Вход с Google и Microsoft
+
+- **Microsoft:** `sharepoint/vlizane.ps1` прави приложението и записва `MS_*` в `.dev.vars`. Сертификатът изтича след 12 месеца; подновява се с `-Nov`.
+- **Google:** в Google Cloud Console, Google Auth Platform, Clients: нов клиент „Web application“ с двата адреса за връщане по-долу. Номерът и тайната се вписват в `.dev.vars` като `GOOGLE_KLIENT` и `GOOGLE_TAYNA`.
+
+```
+https://id.buladmin.eu/api/oauth/google/obratno
+http://localhost:8790/api/oauth/google/obratno
+```
+
+Проба с истински акаунти на своя компютър: `npm run dev:istinski`.
+
 ## Преди пускане
 
 - Базата: петте ключа `SP_*` от `.dev.vars` като тайни в Cloudflare. Сайтът е направен и пробван на 26.12.2026.
 - Екран, от който БУЛАДМИН маха кода от телефона след проверка на човека.
 - `OTVOREN` в `cloudflare.config.ts`. Докато е празно, публикуваната версия отговаря „Входът още не е отворен“.
-- Google и Microsoft: адрес за връщане `/api/oauth/<google|microsoft>/obratno` и тайните им.
+- Google и Microsoft: петте ключа `GOOGLE_*` и `MS_*` от `.dev.vars` като тайни в Cloudflare.
 - Тайната `USLUGA_PORTAL_TAYNA` в id и `BULADMIN_ID_SECRET` в портала, с една и съща стойност.
 - Колоните `buladminId` в таблиците „Клиенти“ и „Акаунти“ и изборът `buladmin` в „Вход чрез“.
 - Условия и политика за лични данни за общия профил, изтриване и сваляне на профила.
