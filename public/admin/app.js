@@ -16,7 +16,7 @@ const USLUGI = { portal: 'Портал', cloud: 'Cloud', bulvhod: 'БулВхо�
 const ROLI = { dlazhnostno: 'Длъжностно лице', poddrazhka: 'Поддръжка', upravitel: 'Управител' };
 const NACHIN = { google: 'Google', microsoft: 'Microsoft' };
 const STAVA = {
-  adminTarsi: 'Отворен профил', adminIskane: 'Отворено искане', adminNovo: 'Записано искане', adminIzpalni: 'Изпълнено искане', adminOtkazhi: 'Отказано искане', adminUdalzhi: 'Удължен срок',
+  adminTarsi: 'Отворен профил', adminIskane: 'Отворено искане', adminObrabotvane: 'Прегледано как са обработвани данните', adminNovo: 'Записано искане', adminIzpalni: 'Изпълнено искане', adminOtkazhi: 'Отказано искане', adminUdalzhi: 'Удължен срок',
   adminKod: 'Махнат код от телефона', adminSpri: 'Спрян профил', adminPusni: 'Пуснат профил', adminEkip: 'Променен екип',
 };
 const NA_CHOVEKA = {
@@ -31,7 +31,8 @@ const STAPKI = {
 };
 const MENYU = [['tablo', 'Табло', null], ['iskaniya', 'Искания', 'iskaniya'], ['hora', 'Хора', 'hora'], ['zhurnal', 'Журнал', 'zhurnal'], ['uslugi', 'Услуги', null], ['ekip', 'Екип', 'ekip']];
 
-let a, saobshtenie = '', redove = [], broyach = 0;
+let a, saobshtenie = '', redove = [], broyach = 0, obrabotvane = null, pokazani = 0;
+const PARVI = 50;
 const moga = (pravo) => a.prava.includes(pravo);
 const nomer = (n) => `Искане ${n}`;
 const chovekat = (x) => x.ime || x.imeyl || 'Изтрит профил';
@@ -109,10 +110,61 @@ function iskaneto(i) {
   const otvoreno = i.sastoyanie === 'novo', usl = i.uslugi.map((x) => USLUGI[x.usluga] ?? x.usluga);
   return h`<a href="#iskaniya">Всички искания</a><div><h1>${a.vidove[i.vid]}, ${chovekat(i)}</h1><p>${nomer(i.n)}, подадено ${koga(i.ot)}. ${otvoreno ? h`Отговор ${srok(i)}` : sastoyanie(i)}</p></div>
   <div class="dve-karti"><div class="kolona"><section class="karta"><h2>Какво иска</h2><p class="tekst">${i.opisanie || 'Не е написал подробности.'}</p>${i.belezhka && h`<h2>${otvoreno ? 'Защо е удължено' : 'Нашият отговор'}</h2><p class="tekst">${i.belezhka}</p>`}</section>
-    ${otvoreno && h`<section class="karta"><h2>Отговорете</h2><p class="s">Данните от портала и Cloud се събират от самите услуги. Тук пишете отговора, а човекът го получава по имейл.</p><form id="f-reshi"><label>Отговор до човека<textarea name="belezhka" minlength="10" maxlength="2000" required></textarea></label><p class="greshka" role="alert"></p>
+    ${otvoreno && h`<section class="karta"><h2>Отговорете</h2><p class="s">По-долу е какво пазят услугите за човека и кой го е отварял. Тук пишете отговора, а човекът го получава по имейл.</p><form id="f-reshi"><label>Отговор до човека<textarea name="belezhka" minlength="10" maxlength="2000" required></textarea></label><p class="greshka" role="alert"></p>
       <div class="butoni"><button class="buton" value="izpalni">Отбележете като изпълнено</button>${!i.udalzheno && h`<button class="buton vtori" value="udalzhi">Удължете срока с два месеца</button>`}${moga('otkaz') && h`<button class="buton vtori" value="otkazhi">Откажете с този мотив</button>`}</div></form>${!moga('otkaz') && h`<p class="s">Искане се отказва само от управителя.</p>`}</section>`}</div>
   <div class="kolona"><section class="karta"><h2>Чии са данните</h2>${fakt('Имейл', i.imeyl)}${fakt('Профил от', denya(i.sazdaden))}${fakt('Влиза с', [...i.svarzani.map((x) => NACHIN[x]), i.vtori && 'код от телефона'].filter(Boolean).join(', ') || 'имейл')}${fakt('Ползва', usl.join(', ') || 'само id')}<a href="#hora/${i.profil}">Отворете профила</a></section>
-    <section class="karta"><h2>Ход на искането</h2>${hod([...i.hod.map((x) => ({ koga: x.koga, kakvo: STAVA[x.kakvo], oshte: x.koy })), { koga: i.ot, kakvo: 'Получено искане' }])}</section></div></div>`;
+    <section class="karta"><h2>Ход на искането</h2>${hod([...i.hod.map((x) => ({ koga: x.koga, kakvo: STAVA[x.kakvo], oshte: x.koy })), { koga: i.ot, kakvo: 'Получено искане' }])}</section></div></div>
+  <div class="kolona" id="obrabotvane" aria-live="polite"></div>`;
+}
+// ---- как са обработвани данните: id и трите услуги
+const VSICHKI = { id: 'Общ профил', ...USLUGI };
+/** Записът може да е само с ден, както в журнала на входа. */
+const kogaZapis = (x) => (/^\d{4}-\d\d-\d\d$/.test(x) ? denya(Date.parse(`${x}T12:00:00Z`)) : koga(Date.parse(x)));
+/** Записите на id идват с код, а на услугите с готов текст. */
+const kakvoZapis = (z) => (Array.isArray(z.kakvo) ? (STAVA[z.kakvo[0]] ? [STAVA[z.kakvo[0]], z.kakvo[1]].filter(Boolean).join(': ') : (NA_CHOVEKA[z.kakvo[0]] ?? (() => z.kakvo[0]))(z.kakvo[1])) : z.kakvo);
+const stoynost = (x) => (/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x) ? koga(Date.parse(x)) : x);
+const danniId = (d) => [{ ime: 'Общ профил', redove: [['Име', d.ime], ['Имейл', d.imeyl], ['Профил от', denya(d.sazdaden)], ['Влиза с', [...d.svarzani.map((x) => NACHIN[x] ?? x), d.parola && 'парола', d.kod && 'код от телефона'].filter(Boolean).join(', ') || 'връзка по имейл'], ['Отворени устройства', d.ustroystva.join(', ')], ['Свързани услуги', d.uslugi.map((x) => USLUGI[x.usluga] ?? x.usluga).join(', ')], ['Искания', String(d.iskaniya)]].filter(([, v]) => v) }];
+const PRAVILA_ID = { zashto: 'За вход в профила и услугите (чл. 6, пар. 1, б. „б“) и за защитата му (б. „е“).', koy: 'Услугите, в които човекът влиза. Съхранява се в Microsoft 365 и Cloudflare.', srok: 'Профилът, докато се ползва. Записите за влизания и промени, една година.' };
+const filtriraniZapisi = () => { const u = $('#o-usluga')?.value ?? '', samo = $('#o-ekip')?.checked, t = ($('#o-filtar')?.value ?? '').trim().toLowerCase(); return obrabotvane.zapisi.filter((z) => (!u || z.usluga === u) && (!samo || z.ekip) && (!t || [z.koy, z.kade, kakvoZapis(z)].some((x) => String(x ?? '').toLowerCase().includes(t)))); };
+function spisakZapisi() {
+  const r = filtriraniZapisi();
+  return h`<p class="s">${broi(r.length, 'запис', 'записа')}</p>${tablitsa(['Кога', 'Къде', 'Кой', 'Какво'], r.slice(0, pokazani).map((z) => [h`<b>${kogaZapis(z.koga)}</b>`, h`${VSICHKI[z.usluga]}${z.kade && z.kade !== VSICHKI[z.usluga] && h`<span class="s">${z.kade}</span>`}`, h`${z.koy}${z.ekip && h`<span class="znak-ekip">служител</span>`}`, kakvoZapis(z)]), 'Няма такива записи.')}${r.length > pokazani && h`<button type="button" class="buton vtori" id="oshte">Покажете още</button>`}`;
+}
+function obrabotvaneto() {
+  const { uslugi } = obrabotvane, bez = uslugi.filter((u) => u.greshka || u.nepalno?.length);
+  const red = (u) => {
+    const p = u.pravila ?? PRAVILA_ID, danni = u.usluga === 'id' ? danniId(u.danni) : u.danni ?? [];
+    if (u.greshka) return h`<div class="red"><p><b>${VSICHKI[u.usluga]}</b><br><span class="zle">${u.greshka}</span></p></div>`;
+    return h`<details><summary><span>${VSICHKI[u.usluga]}</span><span class="s">${u.nameren ? `${broi(u.broy, 'запис', 'записа')}, от служители ${u.otEkipa}` : 'няма данни за този човек'}</span></summary><div class="vatre">
+      ${u.nepalno?.length > 0 && h`<p class="zle">Не отговориха: ${u.nepalno.join(', ')}. Справката е непълна.</p>`}
+      ${danni.map((d) => h`<h3>${d.ime}</h3><div>${d.redove.map(([k, v]) => fakt(k, stoynost(v)))}</div>`)}
+      <h3>Защо и докога</h3><div>${fakt('Цел', p.zashto)}${fakt('Кой ги вижда', p.koy)}${fakt('Срок', p.srok)}</div>
+      ${u.belezhki?.map((b) => h`<p class="s">${b}</p>`)}</div></details>`;
+  };
+  return h`<h2>Как са обработвани данните</h2>${bez.length > 0 && h`<p class="zle" role="alert">Справката е непълна: ${bez.map((u) => VSICHKI[u.usluga]).join(', ')}. <button type="button" class="link" id="o-pak">Опитайте пак</button></p>`}
+  <section class="karta uslugite">${uslugi.map(red)}</section>
+  <div class="glava"><h2>Кой какво е правил</h2><button type="button" class="buton vtori" id="o-svali">Свалете записите</button></div>
+  <div class="filtri"><label>Търсете служител, място или действие<input type="search" id="o-filtar" autocomplete="off"></label><label>Къде<select id="o-usluga"><option value="">Навсякъде</option>${uslugi.map((u) => h`<option value="${u.usluga}">${VSICHKI[u.usluga]}</option>`)}</select></label><label class="otmetka"><input type="checkbox" id="o-ekip"><span>Само от служители</span></label></div>
+  <div id="o-spisak">${spisakZapisi()}</div>`;
+}
+async function zarediObrabotvane(n) {
+  const kade = $('#obrabotvane'), chaka = h`<h2>Как са обработвани данните</h2><p class="s">Питаме портала, Cloud и БулВход. Отнема до половин минута.</p>`;
+  if (!kade) return;
+  kade.innerHTML = chaka;
+  try { obrabotvane = await prati('admin/obrabotvane', { n }); } catch (g) { if (kade.isConnected) kade.innerHTML = h`<h2>Как са обработвани данните</h2><p class="greshka" role="alert">${g.message}</p>`; return; }
+  if (!kade.isConnected) return; // междувременно е отворен друг екран
+  pokazani = PARVI;
+  kade.innerHTML = obrabotvaneto();
+  const obnovi = () => { $('#o-spisak').innerHTML = spisakZapisi(); $('#oshte')?.addEventListener('click', () => { pokazani += 200; obnovi(); }); }, otnachalo = () => { pokazani = PARVI; obnovi(); };
+  obnovi();
+  $('#o-filtar').addEventListener('input', otnachalo); $('#o-usluga').addEventListener('change', otnachalo); $('#o-ekip').addEventListener('change', otnachalo);
+  $('#o-pak')?.addEventListener('click', () => zarediObrabotvane(n));
+  $('#o-svali').addEventListener('click', () => svaliCsv(`buladmin-iskane-${n}-${den(Date.now())}.csv`, [['Кога', 'Услуга', 'Къде', 'Кой', 'Служител', 'Какво'], ...filtriraniZapisi().map((z) => [z.koga.length > 10 ? new Date(z.koga).toLocaleString('bg-BG', SOFIA) : z.koga, VSICHKI[z.usluga], z.kade, z.koy, z.ekip ? 'да' : 'не', kakvoZapis(z)])]));
+}
+function svaliCsv(ime, redove) {
+  // Апострофът спира Excel да изпълни текст, който започва като формула.
+  const kletka = (x) => `"${String(x ?? '').replace(/^[=+\-@\t]/, "'$&").replaceAll('"', '""')}"`, l = document.createElement('a');
+  l.href = URL.createObjectURL(new Blob([`\uFEFF${redove.map((r) => r.map(kletka).join(';')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' })); l.download = ime; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 1000);
 }
 function kartaChovek(c) {
   const chuzhd = c.id !== a.az;
@@ -159,13 +211,11 @@ function zakachi(e, id) {
     if (b.dataset.sigurno !== '1') { b.dataset.sigurno = '1'; b.textContent = 'Сигурно ли е? Натиснете пак'; return; }
     try { await prati('admin/ekip', { imeyl: b.dataset.mahni, rolya: '' }); await gotovo(`${b.dataset.mahni} вече няма достъп.`); } catch (g) { b.textContent = g.message; }
   });
+  if (e === 'iskaniya' && id) zarediObrabotvane(Number(id));
   const obnovi = () => { $('#spisak').innerHTML = e === 'iskaniya' ? spisakIskaniya() : spisakZhurnal(); };
   if (!id) { $('#filtar')?.addEventListener('input', obnovi); $('#koi')?.addEventListener('change', obnovi); }
   $('#svali')?.addEventListener('click', () => {
-    // Апострофът спира Excel да изпълни текст, който започва като формула.
-    const kletka = (x) => `"${String(x ?? '').replace(/^[=+\-@\t]/, "'$&").replaceAll('"', '""')}"`, l = document.createElement('a');
-    const t = [['Кога', 'Кой', 'Чии данни', 'Действие', 'Причина'], ...filtrirani.zhurnal().map((x) => [new Date(x.koga).toLocaleString('bg-BG', SOFIA), x.koy, x.chiy, STAVA[x.kakvo] ?? x.kakvo, x.prichina])].map((r) => r.map(kletka).join(';')).join('\r\n');
-    l.href = URL.createObjectURL(new Blob([`\uFEFF${t}`], { type: 'text/csv;charset=utf-8' })); l.download = `buladmin-zhurnal-${den(Date.now())}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 1000);
+    svaliCsv(`buladmin-zhurnal-${den(Date.now())}.csv`, [['Кога', 'Кой', 'Чии данни', 'Действие', 'Причина'], ...filtrirani.zhurnal().map((x) => [new Date(x.koga).toLocaleString('bg-BG', SOFIA), x.koy, x.chiy, STAVA[x.kakvo] ?? x.kakvo, x.prichina])]);
   });
 }
 async function zaredi() {

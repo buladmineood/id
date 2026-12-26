@@ -331,7 +331,21 @@ export class Profili extends DurableObject {
     if (!r) return { status: 404, greshka: 'Няма такова искане.' };
     this.#zapishi(admin, 'adminIskane', `${r.profil}: искане ${n}`);
     const { svarzani, uslugi } = this.profil(r.profil);
-    return { ...r, svarzani, uslugi, vtori: this.imaVtori(r.profil), hod: this.adminZhurnal(500).filter((x) => x.profil === r.profil && x.kakvo !== 'adminIskane' && new RegExp(`^искане ${n}(?!\\d)`).test(x.prichina)) };
+    return { ...r, svarzani, uslugi, vtori: this.imaVtori(r.profil), hod: this.adminZhurnal(500).filter((x) => x.profil === r.profil && !['adminIskane', 'adminObrabotvane'].includes(x.kakvo) && new RegExp(`^искане ${n}(?!\\d)`).test(x.prichina)) };
+  }
+  /** Какво пази id за човека по искане `n` и кой от екипа го е отварял. Останалото го дават услугите. */
+  adminObrabotvane(admin, n) {
+    const r = this.#edin('SELECT p.id, p.imeyl, p.ime, p.sazdaden, p.parolaOt FROM iskaniya i JOIN profili p ON p.id = i.profil WHERE i.n = ?', n);
+    if (!r) return { status: 404, greshka: 'Няма такова искане.' };
+    this.#zapishi(admin, 'adminObrabotvane', `${r.id}: искане ${n}`);
+    const { svarzani, sesii, uslugi, iskaniya } = this.profil(r.id), redove = this.sql.exec("SELECT z.koga, z.kakvo, z.podrobno, z.profil, p.ime, p.imeyl FROM zhurnal z LEFT JOIN profili p ON p.id = z.profil WHERE (z.profil = ? AND z.kakvo NOT LIKE 'admin%') OR (z.kakvo LIKE 'admin%' AND substr(z.podrobno, 1, 36) = ?) ORDER BY z.n DESC", r.id, r.id).toArray();
+    return {
+      chovek: { profil: r.id, imeyl: r.imeyl },
+      tuk: {
+        danni: { ime: r.ime, imeyl: r.imeyl, sazdaden: r.sazdaden, parola: r.parolaOt !== null, kod: this.imaVtori(r.id), svarzani, uslugi, ustroystva: sesii.map((x) => x.ustroystvo), iskaniya: iskaniya.length },
+        zapisi: redove.map((z) => { const ekip = z.kakvo.startsWith('admin'); return { koga: new Date(z.koga).toISOString(), kade: 'Общ профил', koy: ekip ? z.ime || z.imeyl || 'изтрит профил' : r.ime || r.imeyl, kakvo: [z.kakvo, ekip ? z.podrobno.slice(38) : z.podrobno], ekip }; }),
+      },
+    };
   }
   /** `kak`: izpalneno, otkazano или udalzheno. Удължава се веднъж, с два месеца, както е по чл. 12 от GDPR. */
   adminReshi(admin, n, kak, belezhka) {

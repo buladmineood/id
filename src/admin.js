@@ -1,4 +1,6 @@
 // Администрацията: кой има право и какво може. Действията са в Profili.
+import { sabiri } from './obrabotvane.js';
+
 const NYAMA = { status: 404, greshka: 'Няма такъв адрес.' }; // същото като за непознат адрес: не издава, че има администрация
 const NYAMATE = { status: 403, greshka: 'Ролята Ви не позволява това.' };
 const imeyli = (env) => String(env.ADMINI ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
@@ -10,7 +12,7 @@ export const ROLI = {
   upravitel: ['iskaniya', 'hora', 'zhurnal', 'spirane', 'otkaz', 'ekip'],
 };
 const PRAVO = {
-  'GET iskaniya': 'iskaniya', 'POST iskane': 'iskaniya', 'POST novoiskane': 'iskaniya', 'POST izpalni': 'iskaniya', 'POST udalzhi': 'iskaniya', 'POST otkazhi': 'otkaz',
+  'GET iskaniya': 'iskaniya', 'POST iskane': 'iskaniya', 'POST obrabotvane': 'iskaniya', 'POST novoiskane': 'iskaniya', 'POST izpalni': 'iskaniya', 'POST udalzhi': 'iskaniya', 'POST otkazhi': 'otkaz',
   'POST tarsi': 'hora', 'POST chovek': 'hora', 'POST mahnikod': 'spirane', 'POST spri': 'spirane', 'POST pusni': 'spirane',
   'GET zhurnal': 'zhurnal', 'GET ekip': 'ekip', 'POST ekip': 'ekip', 'GET tablo': null, 'GET uslugi': null,
 };
@@ -49,6 +51,10 @@ export async function otgovori(env, profili, az, deystvie, t, { token, ustroystv
     case 'POST tarsi': return profili.adminHora(tekst(t.tekst, 200));
     case 'POST chovek': return profili.adminChovek(az.profil, profil);
     case 'POST iskane': return profili.adminIskane(az.profil, n);
+    case 'POST obrabotvane': { // само по записано искане, и остава в журнала
+      const r = await profili.adminObrabotvane(az.profil, n);
+      return r.greshka ? r : sabiri(env, r.tuk, r.chovek);
+    }
     case 'POST novoiskane': {
       const imeyl = tekst(t.imeyl, 254).toLowerCase(), vid = Object.hasOwn(vidove, String(t.vid ?? '')) ? t.vid : null, opisanie = tekst(t.opisanie, 2000);
       if (!vid) return { status: 422, greshka: 'Изберете какво иска човекът.' };
