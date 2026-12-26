@@ -1,0 +1,565 @@
+diff --git a/assets/img/buladmin-mark.svg b/assets/img/buladmin-mark.svg
+new file mode 100644
+index 0000000..d27dbcf
+--- /dev/null
++++ b/assets/img/buladmin-mark.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 640" width="584" height="640" role="img"><title>BULADMIN</title><path fill="#10294C" fill-rule="evenodd" d="M175.5 39.5V21A21 21 0 0 1 196.5 .5H431Q440.5 .5 447 7.5L545 115Q549 119.5 549 127V434.5L533 465.5V133Q533 130.3 530 130.3H455A24 24 0 0 1 431 106.3V20Q431 16.3 427 16.3H198Q191.5 16.3 191.5 24V39.5ZM447 32.5V104Q447 114.8 457.5 114.8H521.5ZM385.3 167H499.2A4.8 4.8 0 0 1 499.2 176.6H385.3A4.8 4.8 0 0 1 385.3 167ZM368.5 209.7H499.2A4.8 4.8 0 0 1 499.2 219.3H361.5ZM386 253H499.2A4.8 4.8 0 0 1 499.2 262.6H393.2ZM403 296H499.2A4.8 4.8 0 0 1 499.2 305.6H404.6ZM403 339.2H499.2A4.8 4.8 0 0 1 499.2 348.8H401.6ZM387.3 383H499.2A4.8 4.8 0 0 1 499.2 392.6H381ZM381.8 426.3H499.2A4.8 4.8 0 0 1 499.2 435.9H381.8A4.8 4.8 0 0 1 381.8 426.3Z"/><path fill="#10294C" fill-rule="evenodd" d="M55 51.5H251C313 51.5 354.6 85.42 354.6 150C354.6 180.27 337.81 210.27 308 221.6C352.23 230.81 377 269.13 377 313C377 349.93 359.39 385.05 326 401.5L297.5 353.5C309 341 315.6 326 315.6 308C315.6 276 286 251 249 251H157.5V369.5L97.5 463V93C97.5 74 82 57.5 55 51.5ZM157.5 103V202.5H245C274.5 202.5 297.5 180.5 297.5 152.75C297.5 125 274.5 103 245 103Z"/><path fill="#10294C" d="M571 326.5C579.74 350.73 582.94 368.78 582.94 396.06C582.94 542.76 422.77 639.94 287.06 639.94C194.14 639.94 100.97 600.08 46.5 520.5C104.64 580.27 181.18 610.56 264.06 610.56C397.38 610.56 573.94 519.11 573.94 366.06C573.94 349.33 572.28 341.67 571 326.5Z"/><path fill="#B5862A" fill-rule="evenodd" d="M234.5 272.5L392.5 544H338.5L298.5 474.5H161L132.5 519L96 489.5ZM232.6 360.5L183 439.5H278.2Z"/><path fill="#B5862A" d="M76 238.5C32.48 265.38 0.06 329.17 0.06 376.19C0.06 508.73 139.29 598.19 266.06 598.19C297.47 598.19 335.86 590.71 364 581C342.79 583.26 330.15 585.06 307.19 585.06C174.28 585.06 22.69 491.78 22.69 359.56C22.69 313.14 44.8 271.91 76 238.5Z"/></svg>
+\ No newline at end of file
+diff --git a/assets/js/core.js b/assets/js/core.js
+index afb453a..9759c89 100644
+--- a/assets/js/core.js
++++ b/assets/js/core.js
+@@ -69,6 +69,7 @@ export function brandHeader({ tag, user } = {}) {
+       class: 'btn btn--ghost btn--small', type: 'button',
+       onclick: async () => {
+         await api('/auth/logout', { method: 'POST' }).catch(() => {});
++        autoLogin.off();
+         location.href = '/';
+       },
+     }, 'Изход'));
+@@ -555,7 +556,7 @@ export function identityFields(kind, c = {}) {
+ }
+ 
+ export const loginLabel = (c) => {
+-  const names = { local: 'Имейл и парола', google: 'Google', microsoft: 'Microsoft' };
++  const names = { local: 'Имейл и парола', google: 'Google', microsoft: 'Microsoft', buladmin: 'Общ вход на БУЛАДМИН' };
+   return `${names[c.provider] || c.provider} (${c.loginEmail})`;
+ };
+ 
+@@ -578,7 +579,7 @@ export function linkBox(link, note) {
+     h('p', { class: 'small' }, 'Линкът е валиден 72 часа и се показва само сега. Изпратете го лично на човека.'));
+ }
+ 
+-const PROVIDER_NAMES = { google: 'Google', microsoft: 'Microsoft' };
++const PROVIDER_NAMES = { buladmin: 'Общ вход на БУЛАДМИН', google: 'Google', microsoft: 'Microsoft' };
+ 
+ // Свързани акаунти и смяна на парола; общо за клиенти и оператори с локален профил.
+ export function securityCards(security) {
+@@ -637,11 +638,13 @@ export function securityCards(security) {
+   return [
+     h('div', { class: 'card stack' },
+       h('h2', {}, 'Свързани акаунти'),
+-      h('p', { class: 'small muted' }, 'Свържете Google или Microsoft, за да влизате и с тях, без да въвеждате паролата си.'),
++      h('p', { class: 'small muted' }, security.password
++        ? 'Свържете акаунт, за да влизате и с него, без да въвеждате паролата си.'
++        : 'Свържете общия вход, за да влизате с един профил във всички услуги на БУЛАДМИН.'),
+       notice,
+-      h('ul', { class: 'linked-list' }, providerRow('google'), providerRow('microsoft')),
++      h('ul', { class: 'linked-list' }, Object.keys(PROVIDER_NAMES).filter((name) => name in security).map(providerRow)),
+       linkAlert),
+-    h('div', { class: 'card' }, h('h2', { style: 'margin-bottom:16px' }, 'Смяна на парола'), form),
++    security.password && h('div', { class: 'card' }, h('h2', { style: 'margin-bottom:16px' }, 'Смяна на парола'), form),
+   ];
+ }
+ 
+@@ -849,12 +852,23 @@ export const pageHead = (title, subtitle, ...actions) => h('header', { class: 'p
+ 
+ // --- Рамка на приложението ---
+ 
++// Автоматичният вход от id.buladmin.eu. Знакът „buladmin_vlyazal“ само казва, че там някой е влязъл.
++// Който е излязъл от портала, не влиза пак сам, докато не влезе веднъж по свое желание.
++const NO_AUTO = 'ba-no-auto-login';
++export const autoLogin = {
++  wanted: () => /(?:^|;\s*)buladmin_vlyazal=1(?:;|$)/.test(document.cookie) && !localStorage.getItem(NO_AUTO),
++  off: () => localStorage.setItem(NO_AUTO, '1'),
++  on: () => localStorage.removeItem(NO_AUTO),
++};
++
+ export function mountShell({ tag, user, detail, nav }) {
++  autoLogin.on();
+   const main = h('main', { class: 'app__main', id: 'main', tabindex: '-1' });
+   main.addEventListener('input', markDirty);
+   const navList = h('ul', { class: 'app__nav-list' });
+   const logout = async () => {
+     await api('/auth/logout', { method: 'POST' }).catch(() => {});
++    autoLogin.off();
+     location.href = '/';
+   };
+   const liveText = h('span', {}, 'Обновява се автоматично');
+diff --git a/assets/js/login.js b/assets/js/login.js
+index bd671fb..f162187 100644
+--- a/assets/js/login.js
++++ b/assets/js/login.js
+@@ -1,4 +1,4 @@
+-import { api, h, showError, showFieldErrors } from './core.js?v=be2e7142cd';
++import { api, autoLogin, h, showError, showFieldErrors } from './core.js?v=be2e7142cd';
+ 
+ const isOperatorPage = document.body.dataset.role === 'operator';
+ const form = document.getElementById('login-form');
+@@ -15,6 +15,8 @@ if (params.get('error')) {
+   box.hidden = false;
+ }
+ 
++if (params.get('sso') === 'new') document.getElementById('sso-new').hidden = false;
++
+ function setMode(value) {
+   signup = value;
+   modeLogin.setAttribute('aria-pressed', String(!signup));
+@@ -140,7 +142,11 @@ forgotButton?.addEventListener('click', async () => {
+ 
+ // Вече влязъл потребител отива директно на своята страница.
+ api('/me').then((me) => {
+-  if (!me.authenticated) return;
++  if (!me.authenticated) {
++    // Влезлият в id.buladmin.eu влиза и тук. Връщането с ?sso= спира втори опит.
++    if (!isOperatorPage && !params.has('sso') && !params.has('error') && autoLogin.wanted()) location.replace('/api/auth/buladmin/start?silent=1');
++    return;
++  }
+   if (me.operator) location.replace('/admin.html');
+   else if (!isOperatorPage) location.replace(me.needsEmailVerification || !me.client ? '/register.html' : '/account.html');
+ }).catch(() => { /* формата за вход остава видима */ });
+diff --git a/index.html b/index.html
+index 04a5112..41bec13 100644
+--- a/index.html
++++ b/index.html
+@@ -34,6 +34,7 @@
+       <button type="button" id="mode-signup" aria-pressed="false">Нова регистрация</button>
+     </div>
+     <div id="login-error" class="alert alert--error" role="alert" hidden>Входът не успя. Опитайте отново или пишете на call@buladmin.eu.</div>
++    <div id="sso-new" class="alert alert--warn" role="status" hidden>Влезли сте в БУЛАДМИН, но този профил още няма данни в портала. Ако вече сте клиент, влезте както досега и свържете профила си от „Моите данни“. Ако сте нов, изберете „Продължете с профила си в БУЛАДМИН“.</div>
+     <form id="login-form" class="form" novalidate>
+       <div class="field"><label for="f-email">Имейл</label><input id="f-email" name="email" type="email" autocomplete="username" maxlength="200" required></div>
+       <div class="field"><label for="f-password">Парола</label><input id="f-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+@@ -46,6 +47,10 @@
+       <button type="button" id="forgot-button" class="link-btn small" hidden>Забравена парола?</button>
+     </div>
+     <div class="divider"><span>или</span></div>
++    <a class="btn btn--provider" href="/api/auth/buladmin/start">
++      <img src="/assets/img/buladmin-mark.svg" alt="" width="20" height="20">
++      Продължете с профила си в БУЛАДМИН
++    </a>
+     <a class="btn btn--provider" href="/api/auth/google/start">
+       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.9 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.4-9.8 6.4-17.4z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2.2 1.5-5 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.8l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+       Продължете с Google
+diff --git a/worker/dev/server.mjs b/worker/dev/server.mjs
+index 0e265e9..138d9a9 100644
+--- a/worker/dev/server.mjs
++++ b/worker/dev/server.mjs
+@@ -18,6 +18,9 @@ const env = {
+   SESSION_SECRET: 'dev-only',
+   PASSWORD_PEPPER: 'dev-only',
+   MAIL_ENABLED: process.env.DEV_MAIL ? 'true' : 'false',
++  // Общият вход, когато е пуснат локално (хранилище buladmineood/id).
++  BULADMIN_ID_ORIGIN: process.env.BULADMIN_ID_ORIGIN,
++  BULADMIN_ID_SECRET: process.env.BULADMIN_ID_SECRET,
+   MAIL_ACCOUNTS: 'accounts@portal.buladmin.eu',
+   MAIL_NOREPLY: 'no-reply@portal.buladmin.eu',
+   MAIL_DPO: 'dpo@buladmin.eu',
+@@ -85,8 +88,8 @@ const MIME = {
+ 
+ createServer(async (req_, res) => {
+   const url = new URL(req_.url, ORIGIN);
+-  if (url.pathname.startsWith('/api/auth/') && url.pathname.endsWith('/start')) {
+-    // Двата бутона на началната страница влизат като нов клиент.
++  if (url.pathname.startsWith('/api/auth/') && url.pathname.endsWith('/start') && !url.pathname.includes('/buladmin/')) {
++    // Бутоните за Google и Microsoft на началната страница влизат като нов клиент.
+     url.pathname = '/dev/login';
+     url.searchParams.set('as', 'fresh');
+   }
+diff --git a/worker/src/app.js b/worker/src/app.js
+index a5b8fad..0e177b8 100644
+--- a/worker/src/app.js
++++ b/worker/src/app.js
+@@ -33,7 +33,7 @@ const CLIENT_LABELS = Object.fromEntries(schema.clients.columns.map((c) => [c.na
+ const SENSITIVE_FIELDS = ['egn', 'representativeEgn'];
+ const MAX_OPEN_PRIVACY_REQUESTS = 5;
+ const PRIVACY_CLOSED = ['Изпълнено', 'Отказано'];
+-const PROVIDER_COLUMN = { google: 'googleId', microsoft: 'microsoftId' };
++const PROVIDER_COLUMN = { google: 'googleId', microsoft: 'microsoftId', buladmin: 'buladminId' };
+ const TOKEN_TABLE = { o: 'operators', c: 'accounts' };
+ const ADMIN_ROLE = 'Администратор';
+ 
+@@ -80,7 +80,7 @@ const newRequestId = (now) =>
+ // Вътрешният идентификатор не излиза навън, а ЕГН се връща само маскирано.
+ // Пълното ЕГН се чете само през отделното действие на оператор, което оставя запис.
+ function publicClient(c) {
+-  const { identity, egn, representativeEgn, ...rest } = c;
++  const { identity, buladminId, egn, representativeEgn, ...rest } = c;
+   return { ...rest, egnMasked: maskEgn(egn), representativeEgnMasked: maskEgn(representativeEgn) };
+ }
+ 
+@@ -213,7 +213,10 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+ 
+   async function findClient(session) {
+     const [client] = await store.find('clients', 'identity', session.sub);
+-    return client || null;
++    if (client || session.provider !== 'buladmin') return client || null;
++    // Клиент, който преди е влизал направо с Google или Microsoft и после е свързал общия вход.
++    const [linked] = await store.find('clients', PROVIDER_COLUMN.buladmin, session.sub);
++    return linked || null;
+   }
+ 
+   // Регистрация с имейл и парола е завършена едва след потвърждение на адреса.
+@@ -269,47 +272,57 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+ 
+   // --- Вход ---
+ 
+-  async function flowStart(provider, link) {
+-    const { flow, url } = await beginLogin(env, provider);
+-    const token = await signToken({ ...flow, link }, env.SESSION_SECRET, FLOW_TTL, now().getTime());
++  async function flowStart(provider, link, silent = false) {
++    const { flow, url } = await beginLogin(env, provider, { silent, linking: !!link });
++    const token = await signToken({ ...flow, link, silent }, env.SESSION_SECRET, FLOW_TTL, now().getTime());
+     return { url, cookie: cookieHeader(FLOW_COOKIE, token, FLOW_TTL) };
+   }
+ 
+-  async function authStart(provider) {
+-    const { url, cookie } = await flowStart(provider);
++  async function authStart(provider, silent) {
++    const { url, cookie } = await flowStart(provider, undefined, provider === 'buladmin' && silent);
+     return redirect(url, [cookie]);
+   }
+ 
++  // Какво се свързва: профил с парола или, само за общия вход, клиент с Google или Microsoft.
++  // Операторите не влизат през общия вход: техният вход е отделен.
++  async function linkTarget(session, provider) {
++    if (provider === 'buladmin' && session.provider === 'operator') throw new HttpError(403, 'Операторите влизат със служебния си профил.');
++    if (session.principal) return { table: principalTable(session), id: session.principalId };
++    const client = provider === 'buladmin' && session.provider !== 'buladmin' && (await findClient(session));
++    if (!client) throw new HttpError(403, 'Свързването е само за профили с парола.');
++    return { table: 'clients', id: client.id };
++  }
++
+   // POST, а не линк: чужд сайт не може да започне свързване от името на потребителя.
+   async function linkStart(request, provider) {
+     const session = await requireSession(request);
+-    if (!session.principal) throw new HttpError(403, 'Свързването е само за профили с парола.');
+-    const { url, cookie } = await flowStart(provider, { table: principalTable(session), id: session.principalId });
++    const { url, cookie } = await flowStart(provider, await linkTarget(session, provider));
+     return json({ url }, 200, { 'set-cookie': cookie });
+   }
+ 
+   async function unlink(request, provider) {
+     const session = await requireSession(request);
+-    if (!session.principal) throw new HttpError(403, 'Свързването е само за профили с парола.');
+-    await store.update(principalTable(session), session.principalId, { [PROVIDER_COLUMN[provider]]: '' });
++    const { table, id } = await linkTarget(session, provider);
++    await store.update(table, id, { [PROVIDER_COLUMN[provider]]: '' });
+     return json({ ok: true });
+   }
+ 
+   async function identityInUse(provider, sub) {
+     const column = PROVIDER_COLUMN[provider];
+-    const [operators, accounts, clients] = await Promise.all([
+-      store.find('operators', column, sub),
++    const found = await Promise.all([
++      store.find(provider === 'buladmin' ? 'clients' : 'operators', column, sub),
+       store.find('accounts', column, sub),
+       store.find('clients', 'identity', sub),
+     ]);
+-    return operators.length + accounts.length + clients.length > 0;
++    return found.some((rows) => rows.length > 0);
+   }
+ 
+   async function completeLink(request, provider, flow, identity, clearFlow) {
+     const page = flow.link.table === 'operators' ? '/admin.html' : '/account.html';
+     const hash = flow.link.table === 'operators' ? '#/me' : '#/profile';
+     const session = await getSession(request);
+-    if (!session?.principal || session.principalId !== flow.link.id) return redirect('/?error=login', [clearFlow]);
++    const target = session && (await linkTarget(session, provider).catch(() => null));
++    if (target?.table !== flow.link.table || target.id !== flow.link.id) return redirect('/?error=login', [clearFlow]);
+     if (await identityInUse(provider, identity.sub)) return redirect(`${page}?linked=used${hash}`, [clearFlow]);
+     await store.update(flow.link.table, flow.link.id, { [PROVIDER_COLUMN[provider]]: identity.sub });
+     return redirect(`${page}?linked=ok${hash}`, [clearFlow]);
+@@ -317,8 +330,9 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+ 
+   async function authCallback(request, provider, url) {
+     const clearFlow = cookieHeader(FLOW_COOKIE, '', 0);
+-    const failed = () => redirect('/?error=login', [clearFlow]);
+     const flow = await verifyToken(readCookie(request, FLOW_COOKIE), env.SESSION_SECRET, now().getTime());
++    // Тихият вход не е поискан от човека, затова не показва грешка, а само формата за вход.
++    const failed = () => redirect(flow?.silent ? '/?sso=none' : '/?error=login', [clearFlow]);
+     const state = url.searchParams.get('state');
+     const code = url.searchParams.get('code');
+     if (!flow || flow.provider !== provider || !code || !safeEqual(state, flow.state)) return failed();
+@@ -333,7 +347,7 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+     if (flow.link) return completeLink(request, provider, flow, identity, clearFlow);
+ 
+     const column = PROVIDER_COLUMN[provider];
+-    const [operator] = await store.find('operators', column, identity.sub);
++    const [operator] = provider === 'buladmin' ? [] : await store.find('operators', column, identity.sub);
+     if (operator) {
+       if (operator.isActive !== 'Да') return failed();
+       // Кодът по имейл важи и при вход с Google или Microsoft.
+@@ -348,8 +362,11 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+     }
+     const [account] = await store.find('accounts', column, identity.sub);
+     const session = account ? principalSession('accounts', account) : identity;
++    const client = await findClient(session);
++    // Може да има стар профил в портала с друг вход: не му отваряме втори, без да е избрал.
++    if (flow.silent && !account && !client) return redirect('/?sso=new', [clearFlow]);
+     const cookies = [clearFlow, await sessionCookie(session)];
+-    return redirect((await findClient(session)) ? '/account.html' : '/register.html', cookies);
++    return redirect(client ? '/account.html' : '/register.html', cookies);
+   }
+ 
+   // --- Локални акаунти ---
+@@ -903,8 +920,16 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+     const client = await findClient(session);
+     const operator = findOperator(session);
+     const principal = session.principal;
++    const unified = isProvider('buladmin', env);
++    // Клиентът с Google или Microsoft вижда само общия вход; останалото е за профилите с парола.
++    const security = principal
++      ? {
++        password: true, google: !!principal.googleId, microsoft: !!principal.microsoftId,
++        ...(unified && !operator && { buladmin: !!principal.buladminId }),
++      }
++      : unified && client && session.provider !== 'buladmin' ? { buladmin: !!client.buladminId } : undefined;
+     return json({
+-      security: principal && { google: !!principal.googleId, microsoft: !!principal.microsoftId },
++      security,
+       needsEmailVerification: mailEnabled && session.provider === 'local' && !principal.emailVerifiedAt,
+       authenticated: true,
+       identity: {
+@@ -1834,8 +1859,8 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+     if (method === 'GET' && (m = path.match(/^\/api\/registers\/(\d{9}|\d{13})$/))) return registerLookup(request, m[1]);
+     if (method === 'GET' && path === '/api/registers/search') return registerSearch(request, url);
+     if (method === 'POST' && path === '/api/admin/registers/person') return adminCheckPerson(request);
+-    if (method === 'GET' && (m = path.match(/^\/api\/auth\/(\w+)\/start$/)) && isProvider(m[1])) return authStart(m[1]);
+-    if (method === 'GET' && (m = path.match(/^\/api\/auth\/(\w+)\/callback$/)) && isProvider(m[1])) return authCallback(request, m[1], url);
++    if (method === 'GET' && (m = path.match(/^\/api\/auth\/(\w+)\/start$/)) && isProvider(m[1], env)) return authStart(m[1], url.searchParams.get('silent') === '1');
++    if (method === 'GET' && (m = path.match(/^\/api\/auth\/(\w+)\/callback$/)) && isProvider(m[1], env)) return authCallback(request, m[1], url);
+     // Всичко, което проверява пароли, кодове или линкове, минава през ограничението на опитите.
+     if (method === 'POST' && /^\/api\/auth\/(signup|login|operator-login|set-password|verify-email|resend-verification|forgot)$/.test(path)) {
+       await rateLimit(request, path.split('/').pop());
+@@ -1849,8 +1874,8 @@ export function createApp({ env, store, fetchImpl = (...args) => fetch(...args),
+     if (method === 'PATCH' && (m = path.match(/^\/api\/admin\/departments\/([\w-]{1,40})$/))) return updateDepartment(request, m[1]);
+     if (method === 'POST' && path === '/api/auth/set-password') return setPasswordWithToken(request);
+     if (method === 'POST' && path === '/api/account/password') return changePassword(request);
+-    if (method === 'POST' && (m = path.match(/^\/api\/account\/link\/(\w+)$/)) && isProvider(m[1])) return linkStart(request, m[1]);
+-    if (method === 'POST' && (m = path.match(/^\/api\/account\/unlink\/(\w+)$/)) && isProvider(m[1])) return unlink(request, m[1]);
++    if (method === 'POST' && (m = path.match(/^\/api\/account\/link\/(\w+)$/)) && isProvider(m[1], env)) return linkStart(request, m[1]);
++    if (method === 'POST' && (m = path.match(/^\/api\/account\/unlink\/(\w+)$/)) && isProvider(m[1], env)) return unlink(request, m[1]);
+     if (method === 'POST' && path === '/api/admin/operators') return inviteOperator(request);
+     if ((m = path.match(/^\/api\/admin\/operators\/([^/]{1,200})(\/reset)?$/))) {
+       const id = decodeURIComponent(m[1]).toLowerCase();
+diff --git a/worker/src/oauth.js b/worker/src/oauth.js
+index 38883ab..c0189a2 100644
+--- a/worker/src/oauth.js
++++ b/worker/src/oauth.js
+@@ -38,13 +38,33 @@ const PROVIDERS = {
+       upn: c.preferred_username || '',
+     }),
+   },
++  // Общият вход на БУЛАДМИН (id.buladmin.eu). Човекът се познава по номера на профила, никога по имейла.
++  buladmin: {
++    enabled: (env) => !!(env.BULADMIN_ID_ORIGIN && env.BULADMIN_ID_SECRET),
++    authUrl: (env) => `${env.BULADMIN_ID_ORIGIN}/oauth/authorize`,
++    tokenUrl: (env) => `${env.BULADMIN_ID_ORIGIN}/oauth/token`,
++    clientId: () => 'portal',
++    clientAuth: async (env) => ({ client_secret: env.BULADMIN_ID_SECRET }),
++    issuerOk: (c, env) => c.iss === env.BULADMIN_ID_ORIGIN,
++    identity: (c) => ({
++      sub: `buladmin:${c.sub}`,
++      provider: 'buladmin',
++      email: c.email_verified ? c.email || '' : '',
++      name: c.name || '',
++      firstName: '',
++      lastName: '',
++    }),
++  },
+ };
+ 
+-export const isProvider = (name) => Object.hasOwn(PROVIDERS, name);
++export const isProvider = (name, env) =>
++  Object.hasOwn(PROVIDERS, name) && (PROVIDERS[name].enabled?.(env) ?? true);
++const urlOf = (value, env) => (typeof value === 'function' ? value(env) : value);
+ 
+ const redirectUri = (env, provider) => `${env.PORTAL_ORIGIN}/api/auth/${provider}/callback`;
+ 
+-export async function beginLogin(env, provider) {
++// `silent`: влиза само ако човекът вече е влязъл в общия вход. Свързването винаги показва с кого.
++export async function beginLogin(env, provider, { silent = false, linking = false } = {}) {
+   const p = PROVIDERS[provider];
+   const flow = { provider, state: randomToken(), nonce: randomToken(), verifier: randomToken(48) };
+   const params = new URLSearchParams({
+@@ -56,9 +76,9 @@ export async function beginLogin(env, provider) {
+     nonce: flow.nonce,
+     code_challenge: b64url(await sha256(flow.verifier)),
+     code_challenge_method: 'S256',
+-    prompt: 'select_account',
++    prompt: provider !== 'buladmin' ? 'select_account' : silent ? 'none' : linking ? 'consent' : 'select_account',
+   });
+-  return { flow, url: `${p.authUrl}?${params}` };
++  return { flow, url: `${urlOf(p.authUrl, env)}?${params}` };
+ }
+ 
+ function decodeClaims(idToken) {
+@@ -71,7 +91,7 @@ function decodeClaims(idToken) {
+ // подписът може да не се проверява; всички останали твърдения се проверяват.
+ export async function completeLogin(env, provider, flow, code, fetchImpl, nowMs = Date.now()) {
+   const p = PROVIDERS[provider];
+-  const res = await fetchImpl(p.tokenUrl, {
++  const res = await fetchImpl(urlOf(p.tokenUrl, env), {
+     method: 'POST',
+     headers: { 'content-type': 'application/x-www-form-urlencoded' },
+     body: new URLSearchParams({
+@@ -86,7 +106,7 @@ export async function completeLogin(env, provider, flow, code, fetchImpl, nowMs
+   if (!res.ok) throw new Error(`token endpoint ${res.status}`);
+   const claims = decodeClaims((await res.json()).id_token);
+   const nowSec = nowMs / 1000;
+-  if (!p.issuerOk(claims)) throw new Error('bad issuer');
++  if (!p.issuerOk(claims, env)) throw new Error('bad issuer');
+   if (claims.aud !== p.clientId(env)) throw new Error('bad audience');
+   if (!(claims.exp > nowSec)) throw new Error('expired id_token');
+   if (claims.nonce !== flow.nonce) throw new Error('bad nonce');
+diff --git a/worker/src/schema.json b/worker/src/schema.json
+index 9e9ea93..32e92d0 100644
+--- a/worker/src/schema.json
++++ b/worker/src/schema.json
+@@ -6,7 +6,7 @@
+       { "name": "createdAt", "label": "Създаден", "kind": "date" },
+       { "name": "updatedAt", "label": "Обновен", "kind": "date" },
+       { "name": "identity", "label": "Идентичност при вход", "kind": "text", "indexed": true },
+-      { "name": "provider", "label": "Вход чрез", "kind": "choice", "choices": ["local", "google", "microsoft"] },
++      { "name": "provider", "label": "Вход чрез", "kind": "choice", "choices": ["local", "google", "microsoft", "buladmin"] },
+       { "name": "loginEmail", "label": "Имейл за вход", "kind": "text" },
+       { "name": "personType", "label": "Вид лице", "kind": "choice", "choices": ["Физическо лице", "Юридическо лице"], "indexed": true },
+       { "name": "firstName", "label": "Име", "kind": "text" },
+@@ -29,7 +29,8 @@
+       { "name": "postalCode", "label": "Пощенски код", "kind": "text" },
+       { "name": "address", "label": "Адрес", "kind": "text" },
+       { "name": "consentAt", "label": "Съгласие на", "kind": "date" },
+-      { "name": "consentVersion", "label": "Версия на политиката", "kind": "text" }
++      { "name": "consentVersion", "label": "Версия на политиката", "kind": "text" },
++      { "name": "buladminId", "label": "Свързан общ вход", "kind": "text", "indexed": true }
+     ]
+   },
+   "requests": {
+@@ -184,7 +185,8 @@
+       { "name": "verifyTokenHash", "label": "Хеш на потвърждение", "kind": "text", "indexed": true },
+       { "name": "verifyExpires", "label": "Потвърждението изтича", "kind": "text" },
+       { "name": "googleId", "label": "Свързан Google", "kind": "text", "indexed": true },
+-      { "name": "microsoftId", "label": "Свързан Microsoft", "kind": "text", "indexed": true }
++      { "name": "microsoftId", "label": "Свързан Microsoft", "kind": "text", "indexed": true },
++      { "name": "buladminId", "label": "Свързан общ вход", "kind": "text", "indexed": true }
+     ]
+   }
+ }
+diff --git a/worker/test/obsht-vhod.test.js b/worker/test/obsht-vhod.test.js
+new file mode 100644
+index 0000000..acdd041
+--- /dev/null
++++ b/worker/test/obsht-vhod.test.js
+@@ -0,0 +1,119 @@
++// Общият вход (id.buladmin.eu): кой профил отваря и какво не може да отвори.
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { createApp, SESSION_COOKIE } from '../src/app.js';
++import { signToken } from '../src/crypto.js';
++import { MemoryStore } from '../src/store.js';
++
++const ORIGIN = 'https://portal.test', ID = 'https://id.test';
++const base = { PORTAL_ORIGIN: ORIGIN, SESSION_SECRET: 'test-secret', PASSWORD_PEPPER: 'test-pepper' };
++const env = { ...base, BULADMIN_ID_ORIGIN: ID, BULADMIN_ID_SECRET: 'tayna' };
++const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
++const google = { sub: 'google:alice', provider: 'google', email: 'a@example.com', name: 'Алис' };
++const operator = { sub: 'operator:op@example.com', provider: 'operator', principalId: 'op@example.com', ver: '0', email: 'op@example.com', name: 'Оп' };
++
++function setup(tables = {}, claims = {}) {
++  const seen = {};
++  const store = new MemoryStore({ operators: [{ id: 'op@example.com', isActive: 'Да', role: 'Оператор', sessionVersion: '0' }], ...tables });
++  const app = createApp({ env, store, fetchImpl: async (url, init) => {
++    Object.assign(seen, { url: String(url), body: Object.fromEntries(init.body) });
++    const id = { iss: ID, aud: 'portal', exp: Date.now() / 1000 + 300, nonce: seen.nonce, sub: 'P-1', email: 'a@example.com', email_verified: true, name: 'Алис', ...claims };
++    return Response.json({ id_token: `${part({})}.${part(id)}.x` });
++  } });
++  return { store, app, seen };
++}
++const cookieFor = async (user) => `${SESSION_COOKIE}=${await signToken(user, env.SESSION_SECRET, 3600)}`;
++const first = (res) => res.headers.getSetCookie()[0].split(';')[0];
++const sessionOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`))?.split(';')[0];
++const back = (app, url, cookie) => app(new Request(`${ORIGIN}/api/auth/buladmin/callback?code=c&state=${url.searchParams.get('state')}`, { headers: { cookie } }));
++
++async function login({ app, seen }, how = '') {
++  const start = await app(new Request(`${ORIGIN}/api/auth/buladmin/start${how}`));
++  const url = new URL(start.headers.get('location'));
++  seen.nonce = url.searchParams.get('nonce');
++  return { url, res: await back(app, url, first(start)) };
++}
++async function link({ app, seen }, user) {
++  const cookie = await cookieFor(user);
++  const start = await app(new Request(`${ORIGIN}/api/account/link/buladmin`, { method: 'POST', headers: { cookie, origin: ORIGIN } }));
++  if (start.status !== 200) return start;
++  const url = new URL((await start.json()).url);
++  seen.nonce = url.searchParams.get('nonce');
++  return back(app, url, `${cookie}; ${first(start)}`);
++}
++
++test('без настройка общият вход го няма', async () => {
++  const app = createApp({ env: base, store: new MemoryStore({}) });
++  assert.equal((await app(new Request(`${ORIGIN}/api/auth/buladmin/start`))).status, 404);
++});
++
++test('нов човек отива на регистрация, а кодът се сменя с тайна и PKCE', async () => {
++  const s = setup();
++  const { url, res } = await login(s);
++  assert.equal(url.origin + url.pathname, `${ID}/oauth/authorize`);
++  assert.equal(url.searchParams.get('client_id'), 'portal');
++  assert.equal(res.headers.get('location'), '/register.html');
++  assert.equal(s.seen.url, `${ID}/oauth/token`);
++  assert.equal(s.seen.body.client_secret, 'tayna');
++  assert.ok(s.seen.body.code_verifier);
++});
++
++test('същият имейл не отваря съществуващ клиент без свързване', async () => {
++  const { res } = await login(setup({ clients: [{ id: 'C-1', identity: 'google:alice', provider: 'google', loginEmail: 'a@example.com' }] }));
++  assert.equal(res.headers.get('location'), '/register.html');
++});
++
++test('клиент с Google свързва общия вход и после влиза в същите данни', async () => {
++  const s = setup({ clients: [{ id: 'C-1', identity: 'google:alice', provider: 'google', loginEmail: 'a@example.com' }] });
++  assert.equal((await link(s, google)).headers.get('location'), '/account.html?linked=ok#/profile');
++  assert.equal(s.store.tables.clients[0].buladminId, 'buladmin:P-1');
++  const { res } = await login(s);
++  assert.equal(res.headers.get('location'), '/account.html');
++  const me = await (await s.app(new Request(`${ORIGIN}/api/me`, { headers: { cookie: sessionOf(res) } }))).json();
++  assert.equal(me.client.id, 'C-1');
++  // Един общ профил не се закача за втори клиент.
++  s.store.tables.clients.push({ id: 'C-2', identity: 'google:bob', provider: 'google' });
++  assert.equal((await link(s, { ...google, sub: 'google:bob' })).headers.get('location'), '/account.html?linked=used#/profile');
++});
++
++test('оператор не влиза през общия вход и не може да го свърже', async () => {
++  const s = setup({}, { email: 'op@example.com' });
++  s.store.tables.operators[0].buladminId = 'buladmin:P-1';
++  assert.equal((await login(s)).res.headers.get('location'), '/register.html');
++  assert.equal((await link(s, operator)).status, 403);
++});
++
++test('потвърждение от друг издател, за друга услуга или изтекло се отказва', async () => {
++  for (const bad of [{ iss: 'https://evil.test' }, { aud: 'cloud' }, { exp: 1 }, { nonce: 'друг' }]) {
++    const { res } = await login(setup({}, bad));
++    assert.equal(res.headers.get('location'), '/?error=login');
++    assert.equal(sessionOf(res), undefined);
++  }
++});
++
++test('тихият вход отваря познатия клиент, а на непознат не отваря нов профил', async () => {
++  const s = setup();
++  const nov = await login(s, '?silent=1');
++  assert.equal(nov.url.searchParams.get('prompt'), 'none');
++  assert.equal(nov.res.headers.get('location'), '/?sso=new');
++  assert.equal(sessionOf(nov.res), undefined);
++  s.store.tables.clients.push({ id: 'C-1', identity: 'buladmin:P-1', provider: 'buladmin' });
++  const { res } = await login(s, '?silent=1');
++  assert.equal(res.headers.get('location'), '/account.html');
++  assert.ok(sessionOf(res));
++});
++
++test('тих вход без сесия в id се връща към формата, без грешка', async () => {
++  const { app } = setup();
++  const start = await app(new Request(`${ORIGIN}/api/auth/buladmin/start?silent=1`));
++  const state = new URL(start.headers.get('location')).searchParams.get('state');
++  const res = await app(new Request(`${ORIGIN}/api/auth/buladmin/callback?error=login_required&state=${state}`, { headers: { cookie: first(start) } }));
++  assert.equal(res.headers.get('location'), '/?sso=none');
++  assert.equal(sessionOf(res), undefined);
++});
++
++test('свързването иска човекът да потвърди с кой общ профил', async () => {
++  const s = setup({ clients: [{ id: 'C-1', identity: 'google:alice', provider: 'google' }] });
++  const res = await s.app(new Request(`${ORIGIN}/api/account/link/buladmin`, { method: 'POST', headers: { cookie: await cookieFor(google), origin: ORIGIN } }));
++  assert.equal(new URL((await res.json()).url).searchParams.get('prompt'), 'consent');
++});

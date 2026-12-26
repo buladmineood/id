@@ -1,0 +1,24 @@
+// Услугите на БУЛАДМИН. Услуга с `obratno` може да влиза през id; останалите само се показват в списъка.
+// Адресът за връщане се сравнява буква по буква: непознат адрес никога не получава код.
+export const USLUGI = {
+  portal: {
+    ime: 'Портал', vIzrechenie: 'портала', opisanie: 'Заявки за услуги, документи и съобщения', adres: 'https://portal.buladmin.eu/',
+    osnova: (env) => env.PORTAL_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_PORTAL_TAYNA,
+  },
+  cloud: { ime: 'Cloud', opisanie: 'Клиенти, оферти и фактури за фирми', adres: 'https://cloud.buladmin.eu/' },
+  bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на етажната собственост', adres: 'https://www.bulvhod.eu/', otdelen: true },
+};
+
+/** Името след „в“ и „към“: „Вход в портала“. */
+const imeV = (u) => u.vIzrechenie ?? u.ime;
+/** Услугата, която може да влиза през id, или null. */
+export function klient(env, id) {
+  const u = Object.hasOwn(USLUGI, id ?? '') ? USLUGI[id] : null;
+  if (!u?.obratno || !u.osnova(env) || !u.tayna(env)) return null;
+  return { id, ime: imeV(u), obratno: u.osnova(env) + u.obratno, tayna: u.tayna(env) };
+}
+/** За екрана „Моите услуги“. */
+export const spisak = (env) => Object.entries(USLUGI).map(([id, u]) => {
+  const vklyuchena = Boolean(klient(env, id));
+  return { id, ime: u.ime, vIzrechenie: imeV(u), opisanie: u.opisanie, vklyuchena, otdelen: u.otdelen === true, adres: vklyuchena ? u.osnova(env) + u.nachalo : u.adres };
+});
