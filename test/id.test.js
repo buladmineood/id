@@ -142,6 +142,16 @@ test('влезлият в id влиза в услугата тихо, а нев�
   expect((await tiho())[0].get('error')).toBe('login_required');
 });
 
+test('изход от услуга: казва кой е влязъл и връща само на познат адрес', async () => {
+  const x = brauzar();
+  expect((await x.api('izhod?ot=portal')).x).toEqual({ usluga: 'портала', adres: 'https://portal.test/', vlyazal: false, imeyl: null });
+  await x.nov('izhod@example.com');
+  expect((await x.api('izhod?ot=portal')).x).toMatchObject({ vlyazal: true, imeyl: 'izhod@example.com' });
+  expect((await x.api('izhod?ot=https://zlo.test')).x).toMatchObject({ usluga: null, adres: '/vhod/' });
+  await x.api('izlez', {});
+  expect((await x.api('izhod?ot=portal')).x.vlyazal).toBe(false);
+});
+
 test('свързването на стар профил винаги пита кой е влязъл', async () => {
   const x = brauzar();
   await x.nov('svarzhi@example.com');

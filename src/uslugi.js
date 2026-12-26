@@ -18,7 +18,7 @@ const imeV = (u) => u.vIzrechenie ?? u.ime;
 export function klient(env, id) {
   const u = Object.hasOwn(USLUGI, id ?? '') ? USLUGI[id] : null;
   if (!u?.obratno || !u.osnova(env) || !u.tayna(env)) return null;
-  return { id, ime: imeV(u), obratno: u.osnova(env) + u.obratno, tayna: u.tayna(env) };
+  return { id, ime: imeV(u), adres: `${u.osnova(env)}/`, obratno: u.osnova(env) + u.obratno, tayna: u.tayna(env) };
 }
 /** За екрана „Моите услуги“. */
 export const spisak = (env) => Object.entries(USLUGI).map(([id, u]) => {

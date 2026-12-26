@@ -165,6 +165,11 @@ export default {
         if (!(await parolnik().proveri(String(t.parola ?? '').slice(0, 200), parola))) return otkaz(401, 'Имейлът или паролата не са верни. Може да влезете и с връзка по имейл.');
         return vlyazal(await profili.vernaParola(profil, imeyl, otkade(t.zapomni)), t.zapomni);
       }
+      // Човекът е излязъл от услуга: питаме го дали да излезе и оттук. Адресът за връщане е само от списъка.
+      case 'GET izhod': {
+        const u = klient(env, url.searchParams.get('ot')), az = await koy();
+        return otgovor({ usluga: u?.ime ?? null, adres: u?.adres ?? '/vhod/', vlyazal: Boolean(az), imeyl: az?.imeyl ?? null });
+      }
       case 'POST izlez':
         if (token) await profili.izlez(token);
         return sBiskvitki(otgovor({ ok: true }), biskvitka('sesiya', '', 0), znak(env, 0));
