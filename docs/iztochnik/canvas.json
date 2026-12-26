@@ -1,0 +1,326 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-26T14:56:00Z"
+ },
+ "title": "Визуална концепция на id.buladmin.eu",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "klient",
+   "name": "Профил на клиента"
+  },
+  {
+   "id": "admin",
+   "name": "Администрация"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Вход",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "VhodTelefon.dc.html": {
+   "x": 0,
+   "y": 1929,
+   "w": 390,
+   "h": 924,
+   "title": "Вход, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "Uslugi.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 992,
+   "title": "Услуги",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "UslugiTelefon.dc.html": {
+   "x": 470,
+   "y": 1929,
+   "w": 390,
+   "h": 1525,
+   "title": "Услуги, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "BulVhod.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1015,
+   "title": "БулВход в профила",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "BulVhodTelefon.dc.html": {
+   "x": 940,
+   "y": 1929,
+   "w": 390,
+   "h": 1502,
+   "title": "БулВход в профила, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "Danni.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 1449,
+   "title": "Лични данни и искания",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "DanniTelefon.dc.html": {
+   "x": 1410,
+   "y": 1929,
+   "w": 390,
+   "h": 2544,
+   "title": "Лични данни и искания, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "Fakturi.dc.html": {
+   "x": 5440,
+   "y": 0,
+   "w": 1280,
+   "h": 971,
+   "title": "Фактури",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "FakturiTelefon.dc.html": {
+   "x": 1880,
+   "y": 1929,
+   "w": 390,
+   "h": 1694,
+   "title": "Фактури, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "Zashtita.dc.html": {
+   "x": 6800,
+   "y": 0,
+   "w": 1280,
+   "h": 1065,
+   "title": "Защита и устройства",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "ZashtitaTelefon.dc.html": {
+   "x": 2350,
+   "y": 1929,
+   "w": 390,
+   "h": 1513,
+   "title": "Защита и устройства, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "klient"
+  },
+  "AdmTablo.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 986,
+   "title": "Табло",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmTabloTelefon.dc.html": {
+   "x": 0,
+   "y": 1628,
+   "w": 390,
+   "h": 1762,
+   "title": "Табло, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmIskaniya.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Искания",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmIskane.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1148,
+   "title": "Едно искане",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmIskaneTelefon.dc.html": {
+   "x": 470,
+   "y": 1628,
+   "w": 390,
+   "h": 2075,
+   "title": "Едно искане, телефон",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmChovek.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 1050,
+   "title": "Човек",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmZhurnal.dc.html": {
+   "x": 5440,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Журнал",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmFakturi.dc.html": {
+   "x": 6800,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Фактури и плащания",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmUslugi.dc.html": {
+   "x": 8160,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Услуги, връзки и договори",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  },
+  "AdmEkip.dc.html": {
+   "x": 9520,
+   "y": 0,
+   "w": 1280,
+   "h": 1038,
+   "title": "Екип и роли",
+   "is_interactive": true,
+   "expand": "fill",
+   "page": "admin"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Uslugi.dc.html",
+  "BulVhod.dc.html",
+  "Danni.dc.html",
+  "Fakturi.dc.html",
+  "Zashtita.dc.html",
+  "AdmTablo.dc.html",
+  "AdmIskaniya.dc.html",
+  "AdmIskane.dc.html",
+  "AdmChovek.dc.html",
+  "AdmZhurnal.dc.html",
+  "AdmFakturi.dc.html",
+  "AdmUslugi.dc.html",
+  "AdmEkip.dc.html",
+  "VhodTelefon.dc.html",
+  "UslugiTelefon.dc.html",
+  "BulVhodTelefon.dc.html",
+  "DanniTelefon.dc.html",
+  "FakturiTelefon.dc.html",
+  "ZashtitaTelefon.dc.html",
+  "AdmTabloTelefon.dc.html",
+  "AdmIskaneTelefon.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "На компютър",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "klient"
+  },
+  "t2": {
+   "x": 0,
+   "y": 1669,
+   "text": "На телефон",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "klient"
+  },
+  "n1": {
+   "x": 2720,
+   "y": -620,
+   "w": 640,
+   "text": "Имената, сумите и датите са измислени. Текст в [скоби] чака истинските данни.",
+   "fill": "orange",
+   "page": "klient"
+  },
+  "a1": {
+   "x": 0,
+   "y": -260,
+   "text": "На компютър",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "admin"
+  },
+  "a2": {
+   "x": 0,
+   "y": 1368,
+   "text": "На телефон",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "admin"
+  },
+  "a3": {
+   "x": 2720,
+   "y": -620,
+   "w": 640,
+   "text": "Имената, сумите и датите са измислени.",
+   "fill": "orange",
+   "page": "admin"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "БУЛАДМИН",
+   "namespace": "buladmin",
+   "artifact": "https://claude.ai/artifact/Y3smWHXJPVwuRGbEUXQTRM",
+   "version": "1798291474-a99f",
+   "copiedAt": "2026-12-26T14:56:00Z"
+  }
+ ]
+}

@@ -21,6 +21,8 @@ const imeto = (x) => String(x ?? '').trim().replace(/\s+/g, ' ').slice(0, 120);
 const IME = { sesiya: '__Host-id_sesiya', ustroystvo: '__Host-id_ustroystvo', oauth: '__Host-id_oauth', svarzhi: '__Host-id_svarzhi' };
 const otBiskvitka = (req, ime) => new RegExp(`(?:^|;\\s*)${IME[ime]}=([0-9a-f]{64})(?:;|$)`).exec(req.headers.get('Cookie') ?? '')?.[1] ?? null;
 const biskvitka = (ime, token, ms) => `${IME[ime]}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${ms / 1000}`;
+// Общ знак за поддомейните, че някой е влязъл. Не носи данни и нищо не отваря: по него услугата решава дали да пита id.
+const znak = (env, ms) => `buladmin_vlyazal=${ms ? 1 : ''}; Path=/; ${env.OBSHT_DOMEYN ? `Domain=${env.OBSHT_DOMEYN}; ` : ''}Secure; SameSite=Lax; Max-Age=${ms / 1000}`;
 const sBiskvitki = (r, ...b) => { for (const x of b) r.headers.append('Set-Cookie', x); return r; };
 
 /** „Chrome на Windows“: колкото човек да познае устройството си. */
@@ -49,14 +51,17 @@ export default {
     // ---- за услугите
     if (!pishe && put === '/.well-known/openid-configuration') return oidc.opisanie(url);
     if (!pishe && put === '/oauth/jwks') return otgovor(await profili.yavniKlyuchove());
-    if (!pishe && put === '/oauth/authorize') return oidc.poiskay(env, url, profili, await koy());
+    if (!pishe && put === '/oauth/authorize') {
+      const az = await koy(), r = await oidc.poiskay(env, url, profili, az);
+      return az ? r : sBiskvitki(r, znak(env, 0)); // изтекла сесия: услугите спират да питат
+    }
     if (pishe && put === '/oauth/token') return oidc.razmeni(env, url, req, profili);
     if (!pishe && put === '/oauth/userinfo') return oidc.chovekat(req, profili);
     if (!put.startsWith('/api/')) return otkaz(404, 'Няма такъв адрес.');
 
     const klyuchUstroystvo = otBiskvitka(req, 'ustroystvo') ?? slucheen(), ustroystvo = ustroystvoNa(req);
     const otkade = (zapomni) => ({ ustroystvo, klyuchUstroystvo, zapomni: zapomni === true });
-    const sledVhod = (s, zapomni) => [biskvitka('sesiya', s.token, zapomni === true ? ZAPOMNENA_MS : SESIYA_MS), biskvitka('ustroystvo', klyuchUstroystvo, 400 * DEN)];
+    const sledVhod = (s, zapomni) => [biskvitka('sesiya', s.token, zapomni === true ? ZAPOMNENA_MS : SESIYA_MS), biskvitka('ustroystvo', klyuchUstroystvo, 400 * DEN), znak(env, zapomni === true ? ZAPOMNENA_MS : SESIYA_MS)];
     const vlyazal = (s, zapomni) => sBiskvitki(otgovor({ ok: true, ...(s.chakaKod && { kod: true }) }), ...sledVhod(s, zapomni));
 
     // ---- Google и Microsoft
@@ -132,7 +137,7 @@ export default {
       }
       case 'POST izlez':
         if (token) await profili.izlez(token);
-        return sBiskvitki(otgovor({ ok: true }), biskvitka('sesiya', '', 0));
+        return sBiskvitki(otgovor({ ok: true }), biskvitka('sesiya', '', 0), znak(env, 0));
     }
 
     // ---- оттук нататък само с влизане

@@ -32,9 +32,11 @@ export async function poiskay(env, url, profili, az) {
   if (!z.state || !z.nonce || !/^[\w-]{43}$/.test(z.proba) || q.get('code_challenge_method') !== 'S256') return greshka('invalid_request');
   const prompt = (q.get('prompt') ?? '').split(' ');
   if (prompt.includes('login')) z.sled = Date.now();
-  const gotov = az && !az.chakaKod && !z.sled && !prompt.includes('consent') && (await profili.svarzanaUsluga(az.profil, k.id));
+  if (prompt.includes('consent')) z.pitay = true;
+  // Услугите са на БУЛАДМИН, затова влезлият минава направо. Пита се само когато услугата го поиска, при свързване на стар профил.
+  const gotov = az && !az.chakaKod && !z.sled && !z.pitay;
   if (gotov) return kam(await izday(url, profili, az, z));
-  if (prompt.includes('none')) return greshka(az && !az.chakaKod ? 'consent_required' : 'login_required');
+  if (prompt.includes('none')) return greshka(z.pitay && az && !az.chakaKod ? 'consent_required' : 'login_required');
   return kam(`${url.origin}/vhod/?z=${await profili.zapomni('zayavka', z, ZAYAVKA_MS)}`);
 }
 /** Влезлият е потвърдил: еднократен код към услугата. Връща адреса, на който отива браузърът. */
@@ -43,12 +45,12 @@ async function izday(url, profili, az, z) {
   const code = await profili.zapomni('kod', { usluga: z.usluga, obratno: z.obratno, nonce: z.nonce, proba: z.proba, profil: az.profil, imeyl: az.imeyl, ime: az.ime, ot: az.ot, amr: [...(az.nachin === 'parola' ? ['pwd'] : []), ...(az.sKod ? ['otp', 'mfa'] : [])] }, KOD_MS);
   return otgovorKam(url, z, { code });
 }
-/** Стъпка 2, от страницата за вход: { potvardi } при първо влизане в услугата, { kam } когато е готово. */
+/** Стъпка 2, от страницата за вход: { potvardi } когато услугата иска потвърждение, { kam } когато е готово. */
 export async function prodalzhi(env, url, profili, az, t) {
   const z = await profili.pogledni('zayavka', t.z ?? '');
   if (!z) return { status: 410, greshka: 'Влизането отне твърде дълго. Върнете се в услугата и опитайте пак.' };
   if (z.sled && az.ot < z.sled) return { status: 401, greshka: 'Влезте отново, за да продължите.' };
-  if (t.saglasen !== true && !(await profili.svarzanaUsluga(az.profil, z.usluga))) return { potvardi: klient(env, z.usluga)?.ime ?? '', imeyl: az.imeyl, ime: az.ime };
+  if (z.pitay && t.saglasen !== true) return { potvardi: klient(env, z.usluga)?.ime ?? '', imeyl: az.imeyl, ime: az.ime };
   if (!(await profili.vzemi('zayavka', t.z))) return { status: 410, greshka: 'Това влизане вече е използвано.' };
   return { kam: await izday(url, profili, az, z) };
 }

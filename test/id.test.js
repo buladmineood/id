@@ -25,7 +25,7 @@ const zaRazmyana = (code, oshte = {}) => ({ method: 'POST', body: new URLSearchP
 async function kodZaPortala(x) {
   const q = kam(await x.zayavka(await adres())).searchParams;
   if (q.has('code')) return q.get('code'); // услугата вече е свързана
-  const { x: r } = await x.api('prodalzhi', { z: q.get('z'), saglasen: true });
+  const { x: r } = await x.api('prodalzhi', { z: q.get('z') });
   return new URL(r.kam).searchParams.get('code');
 }
 const chast = (t, i) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[i].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
@@ -98,18 +98,17 @@ test('непозната услуга или адрес за връщане ни
   }
 });
 
-test('целият път до портала: съгласие веднъж, подписано потвърждение, после направо', async () => {
+test('целият път до портала: без въпрос, подписано потвърждение, после направо', async () => {
   const x = brauzar();
   const z = kam(await x.zayavka(await adres())).searchParams.get('z');
   expect((await x.api(`rezhim?z=${z}`)).x.usluga).toBe('портала');
   expect((await x.api('prodalzhi', { z })).status).toBe(401);
   await x.nov('pat@example.com', 'дълга и сигурна');
-  expect((await x.api('prodalzhi', { z })).x).toEqual({ potvardi: 'портала', imeyl: 'pat@example.com', ime: 'Мария Петрова' });
-  const { x: r } = await x.api('prodalzhi', { z, saglasen: true }), k = new URL(r.kam);
+  const { x: r } = await x.api('prodalzhi', { z }), k = new URL(r.kam);
   expect(k.origin + k.pathname).toBe(OBRATNO);
   expect(k.searchParams.get('state')).toBe('st');
   expect(k.searchParams.get('iss')).toBe(ID);
-  expect((await x.api('prodalzhi', { z, saglasen: true })).status).toBe(410);
+  expect((await x.api('prodalzhi', { z })).status).toBe(410);
 
   const o = await (await brauzar().zayavka('/oauth/token', zaRazmyana(k.searchParams.get('code')))).json(), c = chast(o.id_token, 1);
   const { x: p } = await x.api('profil');
@@ -128,6 +127,28 @@ test('целият път до портала: съгласие веднъж, п
   // prompt=login иска ново влизане, дори човекът да е влязъл.
   const novo = kam(await x.zayavka(await adres({ prompt: 'login' }))).searchParams.get('z');
   expect((await x.api('prodalzhi', { z: novo })).status).toBe(401);
+});
+
+test('влезлият в id влиза в услугата тихо, а невлезлият се връща без екран', async () => {
+  const x = brauzar(), tiho = async () => { const r = await x.zayavka(await adres({ prompt: 'none' })); return [kam(r).searchParams, r.headers.getSetCookie().join()]; };
+  const [q, b] = await tiho();
+  expect(q.get('error')).toBe('login_required');
+  expect(b).toMatch(/buladmin_vlyazal=;.*Max-Age=0/);
+  await x.nov('tiho@example.com');
+  expect(x.b.get('buladmin_vlyazal')).toBe('1');
+  expect((await tiho())[0].get('code')).toMatch(/^[0-9a-f]{64}$/); // и първия път, без въпрос
+  await x.api('izlez', {});
+  expect(x.b.has('buladmin_vlyazal')).toBe(false);
+  expect((await tiho())[0].get('error')).toBe('login_required');
+});
+
+test('свързването на стар профил винаги пита кой е влязъл', async () => {
+  const x = brauzar();
+  await x.nov('svarzhi@example.com');
+  const z = kam(await x.zayavka(await adres({ prompt: 'consent' }))).searchParams.get('z');
+  expect((await x.api('prodalzhi', { z })).x).toEqual({ potvardi: 'портала', imeyl: 'svarzhi@example.com', ime: 'Мария Петрова' });
+  expect((await x.api('prodalzhi', { z, saglasen: true })).x.kam).toContain('code=');
+  expect(kam(await x.zayavka(await adres({ prompt: 'none consent' }))).searchParams.get('error')).toBe('consent_required');
 });
 
 test('кодът за услугата: еднократен, с тайна, адрес и PKCE', async () => {

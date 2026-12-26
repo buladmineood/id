@@ -15,7 +15,7 @@ function ekran(koy, zaglavie, obyasnenie = '') {
   $(`[data-ekran=${koy}] input:not([hidden])`)?.focus({ preventScroll: true });
 }
 const rezhim = await cheti(`rezhim?z=${z ?? ''}`).catch((g) => ({ greshka: g.message, vlizane: {} }));
-const vhod = () => ekran('vhod', rezhim.usluga ? `Вход в ${rezhim.usluga}` : 'Влезте в БУЛАДМИН', 'С един профил влизате в услугите на БУЛАДМИН.');
+const vhod = () => ekran('vhod', rezhim.usluga ? `Вход в ${rezhim.usluga}` : 'Влезте в БУЛАДМИН', 'С един профил влизате в портала и в другите услуги на БУЛАДМИН. Те получават името и имейла Ви.');
 const iskaKod = () => ekran('kod', 'Въведете кода от телефона', 'Отворете приложението за кодове и препишете шестте цифри за БУЛАДМИН.');
 const poiskay = (nov) => ekran('poiskay', nov ? 'Нов профил' : 'Вход с връзка по имейл', nov ? 'Ще Ви пратим връзка, с която да потвърдите имейла си.' : 'Ще Ви пратим връзка. С нея влизате и може да сложите нова парола.');
 const prateno = (m) => ekran('prateno', 'Проверете пощата си', `Ако адресът е верен, връзката идва до минута${m ? ` на ${m}` : ''}. Отворете я в този браузър. Ако я няма, вижте и в нежелана поща.`);
@@ -25,7 +25,7 @@ async function gotovo(saglasen = false) {
   if (!z) return location.assign('/profil/');
   const r = await prati('prodalzhi', { z, saglasen });
   if (r.kam) return location.assign(r.kam);
-  ekran('potvardi', `Продължете към ${r.potvardi}`, `Услугата ще получи името и имейла Ви: ${r.ime ? `${r.ime}, ` : ''}${r.imeyl}. Питаме само първия път.`);
+  ekran('potvardi', `Свържете профила си с ${r.potvardi}`, `Влезли сте като ${r.ime ? `${r.ime}, ` : ''}${r.imeyl}. После ще влизате с този профил.`);
 }
 const sled = (r) => (r.kod ? iskaKod() : gotovo());
 async function otvori(t) {

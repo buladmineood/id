@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => ({
     env: {
       PRIMER: bindings.text(mode === "production" ? "" : "1"),
       OTVOREN: bindings.text(""),
+      OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
     },
