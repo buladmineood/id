@@ -131,6 +131,7 @@ if (-not ((Invoke-Graf GET "v1.0/sites/$($sayt.id)/permissions").value | Where-O
 }
 
 $k['SP_TENANT'] = $org.id; $k['SP_KLIENT'] = $app.appId; $k['SP_SAYT'] = $sayt.id
+$k['SP_OBEKT'] = $sp.id # ползва го само poshta.ps1
 [IO.File]::WriteAllLines($FaylKlyuchove, [string[]]($k.Keys | ForEach-Object { "$_=""$($k[$_])""" }))
 Write-Host "Готово: $($sayt.webUrl)"
 Write-Host 'Ключовете са в .dev.vars. Проверете кой има достъп до сайта: списъците съдържат имена и имейли.'

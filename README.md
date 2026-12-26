@@ -43,6 +43,7 @@ npm run proba:portal -- ../portal    # порталът на http://localhost:87
 | `src/profili.js` | Профили, сесии, код от телефона, свързани услуги, записи |
 | `src/uslugi.js` | Списъкът с услуги и адресите им за връщане |
 | `src/baza.js`, `src/graph.js` | Базата в SharePoint: опашка, прехвърляне, възстановяване |
+| `src/pisma.js` | Писмата, през Exchange |
 | `sharepoint/` | Списъците и настройката на Microsoft 365 |
 | `docs/` | Концепцията, екраните и източниците им |
 | `portal/portal.patch` | Промените в портала. Не са качени там |
@@ -74,11 +75,22 @@ powershell -ExecutionPolicy Bypass -File sharepoint\nastroy.ps1
 
 Проба срещу истинския сайт, с измислен човек, който накрая се изтрива: `npm run proba:sharepoint`. Работи само докато сайтът е празен.
 
+## Писмата
+
+Излизат през Exchange от `no-reply@buladmin.eu`: връзка за вход, сменена парола, включен и изключен код от телефона. Копие не остава. Локално не се изпращат.
+
+Правото за писма се дава в Exchange и е само за тази кутия. Не добавяйте `Mail.Send` в Entra: там то важи за всички кутии. Настройка, веднъж, от администратор на Exchange:
+
+```
+Install-Module ExchangeOnlineManagement -Scope CurrentUser
+powershell -ExecutionPolicy Bypass -File sharepoint\poshta.ps1
+```
+
 ## Преди пускане
 
 - Базата: петте ключа `SP_*` от `.dev.vars` като тайни в Cloudflare. Сайтът е направен и пробван на 26.12.2026.
 - Екран, от който БУЛАДМИН маха кода от телефона след проверка на човека.
-- Изпращане на писма (`src/pisma.js`). Дотогава публикувана версия отговаря „Входът още не е отворен“.
+- `OTVOREN` в `cloudflare.config.ts`. Докато е празно, публикуваната версия отговаря „Входът още не е отворен“.
 - Google и Microsoft: адрес за връщане `/api/oauth/<google|microsoft>/obratno` и тайните им.
 - Тайната `USLUGA_PORTAL_TAYNA` в id и `BULADMIN_ID_SECRET` в портала, с една и съща стойност.
 - Колоните `buladminId` в таблиците „Клиенти“ и „Акаунти“ и изборът `buladmin` в „Вход чрез“.
