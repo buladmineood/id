@@ -16,6 +16,12 @@ export default defineConfig(({ mode }) => ({
       OBSHT_DOMEYN: bindings.text(mode === "production" ? "buladmin.eu" : ""),
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
+      // Базата в SharePoint. Локално е изключена, за да не стигат измислени хора до истинските списъци.
+      BAZA: bindings.text(mode === "production" ? "1" : ""),
+      // Записва ги sharepoint/nastroy.ps1 в .dev.vars.
+      ...(mode === "production" && {
+        SP_TENANT: bindings.secret(), SP_KLIENT: bindings.secret(), SP_KLYUCH: bindings.secret(), SP_SERTIFIKAT: bindings.secret(), SP_SAYT: bindings.secret(),
+      }),
     },
     exports: {
       Profili: exports.durableObject({ storage: "sqlite" }),

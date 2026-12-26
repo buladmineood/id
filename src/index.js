@@ -39,6 +39,8 @@ function slabaParola(p, imeyl) {
   return (ime.length > 3 && p.toLowerCase().includes(ime)) || /^(.)\1+$/.test(p) ? 'Изберете парола, която не съдържа имейла Ви и не е един повторен знак.' : '';
 }
 
+let bazata = false; // проверява се веднъж за всяко копие на Worker-а
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), put = url.pathname, pishe = req.method === 'POST', ip = req.headers.get('CF-Connecting-IP');
@@ -46,6 +48,7 @@ export default {
     const parolnik = () => obekt(ctx.exports, 'Parolnik', `p${crypto.getRandomValues(new Uint8Array(1))[0] % 8}`);
     if (!pishe && req.method !== 'GET') return otkaz(405, 'Непозволен метод.');
     if (!env.PRIMER && !env.OTVOREN) return otkaz(503, 'Входът още не е отворен.');
+    if (!(bazata ||= await profili.gotova())) return otkaz(503, 'Входът временно не работи. Опитайте след няколко минути.');
     const token = otBiskvitka(req, 'sesiya'), koy = async () => (token ? profili.koy(token) : null);
 
     // ---- за услугите

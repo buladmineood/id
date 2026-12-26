@@ -1,0 +1,9 @@
+{
+  "klyuch": { "name": "Klyuch", "ime": "Ключ (не променяйте)" },
+  "spisatsi": [
+    { "id": "profili", "ime": "Профили", "koloni": [["Imeyl", "Имейл", "text", "indeks"], ["Ime", "Име", "text"], ["Sazdaden", "Създаден", "dateTime"], ["Kod", "Код от телефона", "boolean"]] },
+    { "id": "identichnosti", "ime": "Свързани акаунти", "koloni": [["Profil", "Профил", "text", "indeks"], ["Dostavchik", "Вход с", "text"]] },
+    { "id": "uslugi", "ime": "Ползвани услуги", "koloni": [["Profil", "Профил", "text", "indeks"], ["Usluga", "Услуга", "text", "indeks"], ["Ot", "Първо влизане", "dateTime"], ["Posledno", "Последно влизане", "dateTime"]] },
+    { "id": "zhurnal", "ime": "Журнал", "koloni": [["Profil", "Профил", "text", "indeks"], ["Koga", "Кога", "dateTime", "indeks"], ["Kakvo", "Какво", "text"], ["Podrobno", "Подробно", "text"]] }
+  ]
+}

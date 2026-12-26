@@ -1,16 +1,9 @@
 // Вход с Google и Microsoft (OpenID Connect, код с PKCE). Отговорът с данните идва направо от техния сървър.
 // Пренесено от БулВход.
+import { podpis } from './graph.js';
 import { b64url, hash64 } from './obshti.js';
 
 const LICHNI_MICROSOFT = '9188040d-6c67-4c5b-b112-36a304b66dad'; // outlook.com, hotmail.com и подобни
-
-/** Приложението се представя пред Microsoft със сертификат, не с парола. */
-async function podpis(env, kade) {
-  const pss = { name: 'RSA-PSS', hash: 'SHA-256' }, sega = Math.floor(Date.now() / 1000);
-  const klyuch = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(env.MS_KLYUCH), (c) => c.charCodeAt(0)), pss, false, ['sign']);
-  const t = [{ alg: 'PS256', typ: 'JWT', 'x5t#S256': env.MS_SERTIFIKAT }, { aud: kade, iss: env.MS_KLIENT, sub: env.MS_KLIENT, jti: crypto.randomUUID(), nbf: sega - 60, exp: sega + 300 }].map((x) => b64url(JSON.stringify(x))).join('.');
-  return `${t}.${b64url(await crypto.subtle.sign({ ...pss, saltLength: 32 }, klyuch, new TextEncoder().encode(t)))}`;
-}
 
 const DOSTAVCHITSI = {
   google: {
@@ -22,7 +15,7 @@ const DOSTAVCHITSI = {
   microsoft: {
     otidi: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
     klient: (env) => env.MS_KLYUCH && env.MS_SERTIFIKAT && env.MS_KLIENT,
-    dokazhi: async (env, kade) => ({ client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', client_assertion: await podpis(env, kade) }),
+    dokazhi: async (env, kade) => ({ client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', client_assertion: await podpis({ klient: env.MS_KLIENT, klyuch: env.MS_KLYUCH, sertifikat: env.MS_SERTIFIKAT }, kade) }),
     // Чужда организация може да впише всякакъв имейл на свой човек. Без доказателство се потвърждава с връзка по имейл.
     lice: (c) => ({ veren: /^[0-9a-f-]{36}$/.test(c.tid ?? '') && c.iss === `https://login.microsoftonline.com/${c.tid}/v2.0` && Boolean(c.oid ?? c.sub), klyuch: `microsoft|${c.tid}|${c.oid ?? c.sub}`, dokazan: c.tid === LICHNI_MICROSOFT || [true, 1, '1', 'true'].includes(c.xms_edov) }),
   },
