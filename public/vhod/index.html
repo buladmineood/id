@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Вход | БУЛАДМИН</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/brand/favicon.svg">
+<link rel="stylesheet" href="/brand/colors.css">
+<link rel="stylesheet" href="/obshto/id.css">
+</head>
+<body>
+<header class="gore"><div><a href="/profil/"><img src="/brand/buladmin-horizontal-cyrillic-reversed.svg" alt="БУЛАДМИН, моят профил"></a></div></header>
+<p class="proba" id="proba" hidden>Прототип за локална проба. Данните са примерни.</p>
+<main class="tyasno">
+<div class="karta">
+  <h1 id="zaglavie">Влезте в БУЛАДМИН</h1>
+  <p class="s" id="obyasnenie"></p>
+  <p class="greshka" id="obshta" role="alert"></p>
+  <section data-ekran="vhod">
+    <div class="dostavchitsi" id="dostavchitsi" hidden>
+      <a class="buton vtori" id="d-google" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.9 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.4-9.8 6.4-17.4z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2.2 1.5-5 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.8l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>&nbsp; Продължете с Google</a>
+      <a class="buton vtori" id="d-microsoft" hidden><svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true"><path fill="#F25022" d="M1 1h9v9H1z"/><path fill="#7FBA00" d="M11 1h9v9h-9z"/><path fill="#00A4EF" d="M1 11h9v9H1z"/><path fill="#FFB900" d="M11 11h9v9h-9z"/></svg>&nbsp; Продължете с Microsoft</a>
+    </div>
+    <form id="f-parola"><label>Имейл<input name="imeyl" type="email" autocomplete="username" required></label><label>Парола<input name="parola" type="password" autocomplete="current-password" required></label><label class="otmetka"><input type="checkbox" name="zapomni"><span>Запомнете това устройство за 30 дни</span></label><p class="greshka" role="alert"></p><button class="buton">Влезте</button></form>
+    <p class="dve"><button type="button" class="link" id="s-vrazka">Влезте с връзка по имейл</button><button type="button" class="link" id="s-nov">Нов профил</button></p>
+  </section>
+  <section data-ekran="poiskay" hidden>
+    <form id="f-imeyl"><label>Имейл<input name="imeyl" type="email" autocomplete="username" required></label><p class="greshka" role="alert"></p><button class="buton">Изпратете връзка</button></form>
+    <button type="button" class="link" data-nazad>Обратно към входа</button>
+  </section>
+  <section data-ekran="prateno" hidden><button type="button" class="link" data-nazad>Обратно към входа</button></section>
+  <section data-ekran="aktivirai" hidden>
+    <form id="f-aktivirai"><input name="imeyl" type="email" autocomplete="username" hidden><label id="p-ime">Име и фамилия<input name="ime" autocomplete="name" maxlength="120"></label><label><span id="p-parola">Парола</span><input name="parola" type="password" autocomplete="new-password" minlength="10" maxlength="200"><small>По избор, поне 10 знака. Без парола влизате с връзка по имейл.</small></label><label class="otmetka"><input type="checkbox" name="zapomni"><span>Запомнете това устройство за 30 дни</span></label><p class="greshka" role="alert"></p><button class="buton">Продължете</button></form>
+  </section>
+  <section data-ekran="kod" hidden>
+    <form id="f-kod"><label>Код от телефона или резервен код<input name="kod" autocomplete="one-time-code" maxlength="10" required></label><label class="otmetka"><input type="checkbox" name="zapomni"><span>Не искай код 30 дни на това устройство</span></label><p class="greshka" role="alert"></p><button class="buton">Влезте</button></form>
+    <button type="button" class="link" id="s-drug">Влезте с друг профил</button>
+  </section>
+  <section data-ekran="potvardi" hidden>
+    <form id="f-potvardi"><p class="greshka" role="alert"></p><button class="buton">Продължете</button></form>
+    <button type="button" class="link" id="s-drug2">Влезте с друг профил</button>
+  </section>
+</div></main>
+<footer>БУЛАДМИН ЕООД · <a href="mailto:call@buladmin.eu">call@buladmin.eu</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
