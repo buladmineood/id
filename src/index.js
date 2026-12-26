@@ -49,6 +49,8 @@ export default {
     // Публикуваната версия работи само по https: паролата не бива да мине открито по мрежата.
     if (env.OBSHT_DOMEYN && url.protocol === 'http:') { url.protocol = 'https:'; return new Response(null, { status: 301, headers: { Location: url.href } }); }
     if (!/^\/(api|oauth|\.well-known)\//.test(put)) return env.STRANITSI.fetch(req);
+    // Microsoft проверява тук, че домейнът е на приложението за вход. Важи и докато входът е затворен.
+    if (!pishe && put === '/.well-known/microsoft-identity-association.json' && env.MS_KLIENT) return Response.json({ associatedApplications: [{ applicationId: env.MS_KLIENT }] });
     const profili = obekt(ctx.exports, 'Profili', 'profili');
     /** Връзката отива по пощата, след като отговорът е тръгнал: по времето не личи има ли профил. */
     const pratiVrazka = (imeyl, t, z) => ctx.waitUntil(profili.vizhVrazka(t).then((v) => v && pisma.vrazka(env, url.origin, imeyl, { t, z, nov: v.nov, do: v.do })));

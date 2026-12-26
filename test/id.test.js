@@ -255,5 +255,8 @@ test('публикуваната версия праща http към https, а �
     const r = await vzemi(`http://id.test${pat}`, { OBSHT_DOMEYN: 'buladmin.eu' });
     expect([r.status, r.headers.get('Location')]).toEqual([301, `https://id.test${pat}`]);
   }
+  // Проверката на домейна от Microsoft минава и при затворен вход.
+  const ms = await vzemi('https://id.test/.well-known/microsoft-identity-association.json', { PRIMER: '', OTVOREN: '', MS_KLIENT: 'nomer' });
+  expect([ms.status, ms.headers.get('Content-Type'), await ms.json()]).toEqual([200, 'application/json', { associatedApplications: [{ applicationId: 'nomer' }] }]);
   expect(await (await vzemi('https://id.test/vhod/', { OBSHT_DOMEYN: 'buladmin.eu' })).text()).toBe('/vhod/');
 });
