@@ -100,5 +100,6 @@ else {
   const s = await cheti('profil').then(() => 'da', (g) => (g.kod ? 'kod' : 'ne'));
   if (s === 'kod') iskaKod();
   else if (s === 'da') await gotovo().catch((g) => { vhod(); kazhi(g.message); });
+  else if (z && Object.hasOwn(IMENA, q.get('idp') ?? '') && rezhim.vlizane[q.get('idp')]) location.replace(nachalo(q.get('idp')));
   else vhod();
 }

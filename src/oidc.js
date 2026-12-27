@@ -37,7 +37,9 @@ export async function poiskay(env, url, profili, az) {
   const gotov = az && !az.chakaKod && !z.sled && !z.pitay;
   if (gotov) return kam(await izday(url, profili, az, z));
   if (prompt.includes('none')) return greshka(z.pitay && az && !az.chakaKod ? 'consent_required' : 'login_required');
-  return kam(`${url.origin}/vhod/?z=${await profili.zapomni('zayavka', z, ZAYAVKA_MS)}`);
+  // Приложението за Android вече е попитало с какво се влиза, затова страницата отваря направо избрания вход.
+  const idp = ['google', 'microsoft'].find((x) => x === q.get('idp'));
+  return kam(`${url.origin}/vhod/?z=${await profili.zapomni('zayavka', z, ZAYAVKA_MS)}${idp ? `&idp=${idp}` : ''}`);
 }
 /** Влезлият е потвърдил: еднократен код към услугата. Връща адреса, на който отива браузърът. */
 async function izday(url, profili, az, z) {
