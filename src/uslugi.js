@@ -13,6 +13,11 @@ export const USLUGI = {
     ime: 'Booking', vIzrechenie: 'резервациите', opisanie: 'Запазени часове за разговор', adres: 'https://booking.buladmin.eu/',
     osnova: (env) => env.BOOKING_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start?kam=/moite/', tayna: (env) => env.USLUGA_BOOKING_TAYNA,
   },
+  // Общата поща е само за служители, затова не се показва на клиентите.
+  call: {
+    ime: 'Обща поща', vIzrechenie: 'общата поща', opisanie: 'Писмата до call@buladmin.eu', adres: 'https://call.buladmin.eu/', vatreshna: true,
+    osnova: (env) => env.CALL_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_CALL_TAYNA,
+  },
   bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на входа', adres: 'https://www.bulvhod.eu/', otdelen: true },
 };
 
@@ -25,7 +30,7 @@ export function klient(env, id) {
   return { id, ime: imeV(u), adres: `${u.osnova(env)}/`, obratno: u.osnova(env) + u.obratno, tayna: u.tayna(env) };
 }
 /** За екрана „Моите услуги“. */
-export const spisak = (env) => Object.entries(USLUGI).map(([id, u]) => {
+export const spisak = (env) => Object.entries(USLUGI).filter(([, u]) => !u.vatreshna).map(([id, u]) => {
   const vklyuchena = Boolean(klient(env, id));
   return { id, ime: u.ime, vIzrechenie: imeV(u), opisanie: u.opisanie, vklyuchena, otdelen: u.otdelen === true, adres: vklyuchena ? u.osnova(env) + u.nachalo : u.adres };
 });

@@ -19,6 +19,8 @@ export default defineConfig(({ mode }) => ({
       PORTAL_ADRES: bindings.text(mode === "production" ? "https://portal.buladmin.eu" : "http://localhost:8788"),
       CLOUD_ADRES: bindings.text(mode === "production" ? "https://cloud.buladmin.eu" : "http://localhost:8789"),
       BOOKING_ADRES: bindings.text(mode === "production" ? "https://booking.buladmin.eu" : "http://localhost:8791"),
+      CALL_ADRES: bindings.text(mode === "production" ? "https://call.buladmin.eu" : "http://localhost:8792"),
+      USLUGA_CALL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       USLUGA_BOOKING_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       USLUGA_CLOUD_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
       USLUGA_PORTAL_TAYNA: mode === "production" ? bindings.secret() : bindings.text("samo-za-lokalna-proba"),
@@ -38,6 +40,7 @@ export default defineConfig(({ mode }) => ({
         LD_PORTAL: bindings.worker({ worker: "buladmin-portal-api", exportName: "LichniDanni" }),
         LD_CLOUD: bindings.worker({ worker: "buladmin-cloud-api", exportName: "LichniDanni" }),
         LD_BOOKING: bindings.worker({ worker: "buladmin-booking", exportName: "LichniDanni" }),
+        LD_CALL: bindings.worker({ worker: "buladmin-call", exportName: "LichniDanni" }),
         LD_BULVHOD: bindings.worker({ worker: "bulvhod", exportName: "LichniDanni" }),
       }),
       // Записва ги sharepoint/nastroy.ps1 в .dev.vars.
