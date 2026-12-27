@@ -21,6 +21,10 @@ function brauzar() {
 const adres = async (oshte = {}) => `/oauth/authorize?${new URLSearchParams({ client_id: 'portal', redirect_uri: OBRATNO, response_type: 'code', scope: 'openid email profile', state: 'st', nonce: 'no', code_challenge: await hash64(PROBA), code_challenge_method: 'S256', ...oshte })}`;
 const kam = (r) => new URL(r.headers.get('Location'));
 const zaRazmyana = (code, oshte = {}) => ({ method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: 'portal', client_secret: TAYNA, redirect_uri: OBRATNO, code_verifier: PROBA, ...oshte }) });
+test('услуга може да поиска направо Google или Microsoft', async () => {
+  const idp = async (x) => kam(await brauzar().zayavka(await adres({ idp: x }))).searchParams.get('idp');
+  expect([await idp('google'), await idp('microsoft'), await idp('//zlo')]).toEqual(['google', 'microsoft', null]);
+});
 /** Влязъл и съгласен: връща кода за портала. */
 async function kodZaPortala(x) {
   const q = kam(await x.zayavka(await adres())).searchParams;
