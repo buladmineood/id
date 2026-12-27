@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "eu.buladmin.booking",
+      "sha256_cert_fingerprints": [
+        "7B:E4:A1:35:C3:8E:55:64:2C:18:96:00:48:F9:F1:9F:50:65:09:2E:3F:8B:50:4D:9A:23:7C:B6:CA:2F:00:91"
+      ]
+    }
+  }
+]
