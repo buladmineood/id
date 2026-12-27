@@ -49,7 +49,7 @@ export default {
     const url = new URL(req.url), put = url.pathname, pishe = req.method === 'POST', ip = req.headers.get('CF-Connecting-IP');
     // Публикуваната версия работи само по https: паролата не бива да мине открито по мрежата.
     if (env.OBSHT_DOMEYN && url.protocol === 'http:') { url.protocol = 'https:'; return new Response(null, { status: 301, headers: { Location: url.href } }); }
-    if (!/^\/(api|oauth|\.well-known)\//.test(put)) return env.STRANITSI.fetch(req);
+    if (!/^\/(api|oauth|\.well-known)\//.test(put) || put === '/.well-known/assetlinks.json') return env.STRANITSI.fetch(req); // приложението за Android
     // Microsoft проверява тук, че домейнът е на приложението за вход. Важи и докато входът е затворен.
     if (!pishe && put === '/.well-known/microsoft-identity-association.json' && env.MS_KLIENT) return Response.json({ associatedApplications: [{ applicationId: env.MS_KLIENT }] });
     const profili = obekt(ctx.exports, 'Profili', 'profili');
