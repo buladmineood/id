@@ -127,6 +127,7 @@ test('целият път до портала: без въпрос, подпис
   expect((await x.zayavka('/oauth/userinfo')).status).toBe(401);
 
   expect(p.uslugi.find((u) => u.id === 'portal')).toMatchObject({ vklyuchena: true, ot: expect.any(Number) });
+  expect(p.uslugi.some((u) => u.id === 'call')).toBe(false); // общата поща е само за служители
   expect(kam(await x.zayavka(await adres())).searchParams.get('code')).toMatch(/^[0-9a-f]{64}$/);
   // prompt=login иска ново влизане, дори човекът да е влязъл.
   const novo = kam(await x.zayavka(await adres({ prompt: 'login' }))).searchParams.get('z');

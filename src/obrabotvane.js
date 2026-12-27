@@ -1,7 +1,7 @@
 // Цялата справка по искане за лични данни: какво пазят id, порталът, Cloud и БулВход за човека и кой какво е правил с данните му.
 // Всяка услуга отговаря сама, през вътрешна връзка (LichniDanni). Услуга, която не отговори, се показва като такава, а не като празна.
 const CHAKA_MS = 25_000;
-const VRAZKI = { portal: 'LD_PORTAL', cloud: 'LD_CLOUD', booking: 'LD_BOOKING', bulvhod: 'LD_BULVHOD' };
+const VRAZKI = { portal: 'LD_PORTAL', cloud: 'LD_CLOUD', booking: 'LD_BOOKING', call: 'LD_CALL', bulvhod: 'LD_BULVHOD' };
 const NE = 'Услугата не отговори. Опитайте пак, преди да отговорите на човека.';
 
 const srok = (obeshtanie) => {

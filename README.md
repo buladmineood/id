@@ -123,6 +123,7 @@ http://localhost:8790/api/oauth/google/obratno
 - `OTVOREN` в `cloudflare.config.ts`. Докато е празно, публикуваната версия отговаря „Входът още не е отворен“.
 - Google и Microsoft: петте ключа `GOOGLE_*` и `MS_*` от `.dev.vars` като тайни в Cloudflare.
 - Тайните `USLUGA_PORTAL_TAYNA` и `USLUGA_CLOUD_TAYNA` в id са същите като `BULADMIN_ID_SECRET` в портала и в Cloud.
+- `USLUGA_CALL_TAYNA` е същата като `ID_TAYNA` в call. Общата поща не се показва в „Моите услуги“, защото е само за служители.
 - Колоните `buladminId`: в портала с `worker/scripts/add-columns.ps1`, в Cloud с `npm run provision`.
 - Преглед на `/lichni-danni/` от длъжностното лице по защита на данните и юрист. Условия за ползване още няма.
 - Смяна на ключа за подпис и общ изход от всички услуги.
