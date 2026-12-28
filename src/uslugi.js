@@ -18,6 +18,10 @@ export const USLUGI = {
     ime: 'Обща поща', vIzrechenie: 'общата поща', opisanie: 'Писмата до call@buladmin.eu', adres: 'https://call.buladmin.eu/', vatreshna: true,
     osnova: (env) => env.CALL_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_CALL_TAYNA,
   },
+  support: {
+    ime: 'Support', opisanie: 'Въпроси и проблеми с услугите', adres: 'https://support.buladmin.eu/',
+    osnova: (env) => env.SUPPORT_ADRES, obratno: '/api/auth/buladmin/callback', nachalo: '/api/auth/buladmin/start', tayna: (env) => env.USLUGA_SUPPORT_TAYNA,
+  },
   bulvhod: { ime: 'БулВход', opisanie: 'Каса, книга и събрания на входа', adres: 'https://www.bulvhod.eu/', otdelen: true },
 };
 
